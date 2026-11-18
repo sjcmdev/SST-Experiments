@@ -84,11 +84,9 @@ Self-check działa także w Release i sprawdza parser/poprawne odrzucenia, kompi
 granice Randlesa R0+R1 i R0, eksport zagnieżdżonego obwodu, JSON z backupem,
 wartość C-V i oba rodzaje źródła polaryzacji, przykłady, CSV oraz diagnostykę błędów.
 
-**Ograniczenie CircuitCore:** AC/Z wymaga udanego punktu pracy DC. C/CPE/W nie przewodzą DC.
-Przykładowy string `R0-p(R1,C1)-W1` daje schemat, ale jego widmo jest odrzucane przez solver
-jako osobliwy układ DC. Podobnie klasyczny `R0-p(R1-W1,C1)` wymaga rozwiązania tego problemu w core.
-Menu używa jawnie oznaczonego wariantu **Randles + parallel Warburg**, `R0-p(R1,C1,W1)`, który działa.
-UI nie dodaje ukrytych rezystancji ani nie zmienia tolerancji, aby obejść problem.
+CircuitCore obsługuje węzły bez drogi DC do masy: po wykryciu osobliwej macierzy DC dodaje
+GMIN=1e-12 S. Macierz AC/Z nie zawiera GMIN. Menu **Randles + Warburg** używa klasycznego
+`R0-p(R1-W1,C1)`. Działają również szeregowe C/CPE/W, bez dodatkowych elementów w UI.
 Idealne źródło V bezpośrednio na porcie zwiera go dla analizy Z — wybierz I-V/C-V albo usuń źródło.
 Komunikaty i błędne punkty są pokazywane zamiast pozornie poprawnego widma.
 
@@ -102,12 +100,13 @@ fizycznego Cj(V), walidacji porównawczej z impedance.py ani integracji z protot
 
 ## Weryfikacja i osadzenie
 
-MSVC Release: CircuitCore 52/52 testów, przykład 01; CircuitCore-UI self-check oraz start/render/zamknięcie
-60 klatek OpenGL 3.3 (`--smoke-test`). Generowanie premake sprawdzone z i bez `CUDA_PATH`.
+MSVC Release po zmianie GMIN: CircuitCore 58/58 testów (52 dotychczasowe i 6 nowych),
+CircuitCore-UI self-check PASS z klasycznym Randles + Warburg i szeregowymi C/CPE/W.
+Wcześniej sprawdzono także 60 klatek OpenGL 3.3 (`--smoke-test`) oraz premake z i bez `CUDA_PATH`.
 Nie budowano projektów GPU/Simplex ani nie uruchamiano kompilacji Linux.
 
 Do prototypu przenieść widget SchematicEditor, PlotViews i model/runner; główne okno GLFW pozostaje
 wyłącznie hostem eksperymentalnym. Następnie uruchamiać runner na workerze z numerem rewizji dokumentu,
-udostępnić wybrane porty/wyniki modułom CV/DLCP, AS, IS i Walter oraz dodać Cj(V) i obsługę
-liniowych sieci bez drogi DC w CircuitCore. Nie należy przenosić obiektów CompiledCircuit poza
+udostępnić wybrane porty/wyniki modułom CV/DLCP, AS, IS i Walter oraz dodać Cj(V).
+Nie należy przenosić obiektów CompiledCircuit poza
 czas życia DeviceRegistry, na który wskazują.

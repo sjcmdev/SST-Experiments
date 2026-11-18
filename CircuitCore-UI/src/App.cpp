@@ -6,7 +6,7 @@
 namespace ccui {
 App::App() { example(0); }
 void App::example(int index) {
-    static const char* strings[]{"R0-p(R1,C1)","R0-p(R1,C1,W1)","R0-p(R1,C1)-p(R2,C2)","R0-p(S1,C1)"};
+    static const char* strings[]{"R0-p(R1,C1)","R0-p(R1-W1,C1)","R0-p(R1,C1)-p(R2,C2)","R0-p(S1,C1)"};
     document=importString(strings[index]);
     for (auto& e : document.elements) {
         if (e.kind==Kind::R) e.value=e.name=="R0"?20:(e.name=="R1"?500:200);
@@ -23,7 +23,7 @@ void App::draw() {
     ImGui::BeginChild("Controls",ImVec2(300,0),ImGuiChildFlags_Borders);
     ImGui::SeparatorText("CircuitCore-UI");
     if (ImGui::BeginCombo("Examples","Choose...")) {
-        const char* names[]{"Randles","Randles + parallel Warburg","R-(RC)(RC), two arcs","Schottky + Cj + Rs"};
+        const char* names[]{"Randles","Randles + Warburg","R-(RC)(RC), two arcs","Schottky + Cj + Rs"};
         for (int i=0;i<4;++i) if (ImGui::Selectable(names[i])) { example(i); changed=true; }
         ImGui::EndCombo();
     }

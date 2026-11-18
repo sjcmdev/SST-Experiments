@@ -180,12 +180,10 @@ int selfCheck() {
         s.sourceElement=vi; result=runAnalysis(parallel,s);
         require(result.capacitance.size()==81 && std::abs(result.capacitance[40]-1e-6)<1e-15,"explicit C-V bias source");
         s=AnalysisSettings{};
-        for (const auto& text : {"R0-p(R1,C1,W1)","R0-p(R1,C1)-p(R2,C2)","R0-p(S1,C1)","R0-p(R1,CPE1)"}) {
+        for (const auto& text : {"R0-p(R1-W1,C1)","R0-p(R1,C1)-p(R2,C2)","R0-p(S1,C1)","R0-p(R1,CPE1)","R0-p(R1,C1)-W1","R0-C1","R0-CPE1"}) {
             auto curves=runAnalysis(importString(text),s);
             require(!curves.x.empty() && std::all_of(curves.realZ.begin(),curves.realZ.end(),[](double x) { return std::isfinite(x); }),"example/CPE spectrum");
         }
-        auto blocked=runAnalysis(importString("R0-p(R1,C1)-W1"),s);
-        require(blocked.x.empty() && !blocked.diagnostics.empty(),"DC-open Warburg limitation diagnostic");
         auto invalid=importString("R0"); invalid.elements[0].value=-1;
         auto rejected=runAnalysis(invalid,s);
         require(rejected.x.empty() && !rejected.diagnostics.empty(),"invalid parameter diagnostic");
