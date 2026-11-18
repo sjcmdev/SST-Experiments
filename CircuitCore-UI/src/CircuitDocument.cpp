@@ -71,6 +71,10 @@ void CircuitDocument::validate() const {
             !std::isfinite(e.position.x) || !std::isfinite(e.position.y) ||
             std::abs(e.position.x)>1e6 || std::abs(e.position.y)>1e6 || e.name.empty() || e.name.size()>64 ||
             !names.insert(e.name).second) throw std::runtime_error("Invalid element or duplicate name");
+        if ((e.kind==Kind::PN || e.kind==Kind::Schottky) &&
+            (!std::isfinite(e.cj0) || e.cj0<0 || !std::isfinite(e.vbi) || e.vbi<=0 ||
+             !std::isfinite(e.m) || e.m<0 || e.m>1 || !std::isfinite(e.fc) || e.fc<0 || e.fc>=1 ||
+             !std::isfinite(e.tau) || e.tau<0)) throw std::runtime_error("Invalid diode capacitance parameters");
         for (int n : e.nodes) if (!ids.contains(n) || !used.insert(n).second)
             throw std::runtime_error("Invalid element terminal");
     }
@@ -84,7 +88,7 @@ void CircuitDocument::save(const std::string& path) const {
     j["elements"] = nlohmann::json::array(); j["wires"] = nlohmann::json::array();
     for (const auto& e : elements) j["elements"].push_back({{"kind",static_cast<int>(e.kind)},
         {"name",e.name},{"nodes",e.nodes},{"x",e.position.x},{"y",e.position.y},
-        {"rotation",e.rotation},{"value",e.value},{"secondary",e.secondary}});
+        {"rotation",e.rotation},{"value",e.value},{"secondary",e.secondary},{"Cj0",e.cj0},{"Vbi",e.vbi},{"m",e.m},{"FC",e.fc},{"tau",e.tau}});
     for (auto w : wires) j["wires"].push_back({w.a,w.b});
     // Write a sibling first: failed serialization/write never truncates the existing document.
     const auto temporary = path + ".tmp";
@@ -103,7 +107,8 @@ CircuitDocument CircuitDocument::load(const std::string& path) {
     CircuitDocument d;
     d.nodes=j.at("nodes").get<std::vector<int>>(); d.ground=j.at("ground"); d.port=j.at("port").get<std::array<int,2>>();
     for (const auto& e : j.at("elements")) d.elements.push_back({static_cast<Kind>(e.at("kind").get<int>()),
-        e.at("name"), e.at("nodes").get<std::array<int,2>>(), {e.at("x"),e.at("y")},e.at("rotation"),e.at("value"),e.at("secondary")});
+        e.at("name"), e.at("nodes").get<std::array<int,2>>(), {e.at("x"),e.at("y")},e.at("rotation"),e.at("value"),e.at("secondary"),
+        e.value("Cj0",0.0),e.value("Vbi",.7),e.value("m",.5),e.value("FC",.5),e.value("tau",0.0)});
     for (const auto& w : j.at("wires")) { if (w.size()!=2) throw std::runtime_error("Invalid wire"); d.wires.push_back({w.at(0),w.at(1)}); }
     d.validate(); return d;
 }

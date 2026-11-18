@@ -90,13 +90,14 @@ GMIN=1e-12 S. Macierz AC/Z nie zawiera GMIN. Menu **Randles + Warburg** używa k
 Idealne źródło V bezpośrednio na porcie zwiera go dla analizy Z — wybierz I-V/C-V albo usuń źródło.
 Komunikaty i błędne punkty są pokazywane zamiast pozornie poprawnego widma.
 
-Modele PN/Schottky nie mają wbudowanej Cj(V). Przykład Schottky używa stałego, osobnego Cj;
-C-V pokazuje pojemność całego portu przy zadanym bias i f, nie wyznaczoną pojemność samego złącza.
+Modele PN/Schottky udost?pniaj? Cj0 [F], Vbi [V], m, FC i tau [s] w panelu w?a?ciwo?ci.
+Parametry s? zapisywane w JSON; starsze pliki otrzymuj? Cj0=tau=0.
+C-V korzysta z modelu ?adunku CircuitCore i pokazuje pojemno?? ca?ego portu.
 Obliczenia są synchroniczne; duże obwody mogą chwilowo blokować interfejs. Limity: 128 elementów,
 1201 punktów częstotliwości, 301 punktów bias, 1 MiB JSON, 32 poziomy nawiasów.
 Eksport stringu może zmienić kolejność równoważnych elementów szeregowych.
 Nie zaimplementowano undo/redo, zaznaczania wielu elementów, przeciągania kolanek przewodów,
-fizycznego Cj(V), walidacji porównawczej z impedance.py ani integracji z prototypem.
+modelu Cj(V) z profilu domieszkowania/Poissona, walidacji porównawczej z impedance.py ani integracji z prototypem.
 
 ## Weryfikacja i osadzenie
 
@@ -110,3 +111,6 @@ wyłącznie hostem eksperymentalnym. Następnie uruchamiać runner na workerze z
 udostępnić wybrane porty/wyniki modułom CV/DLCP, AS, IS i Walter oraz dodać Cj(V).
 Nie należy przenosić obiektów CompiledCircuit poza
 czas życia DeviceRegistry, na który wskazują.
+
+D3: Release UI build i self-check PASS; self-check obejmuje analityczne C-V
+obu diod i zachowanie wszystkich pi?ciu parametr?w po zapisie/odczycie JSON.

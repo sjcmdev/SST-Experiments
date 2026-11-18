@@ -41,6 +41,11 @@ BuiltDocument compileDocument(const CircuitDocument& d, bool portExcitation) {
         if (e.kind==Kind::PN || e.kind==Kind::Schottky) {
             b.seedParameter(id,PnDiodeParameters::SaturationCurrent,e.value);
             b.seedParameter(id,PnDiodeParameters::IdealityFactor,e.secondary);
+            b.seedParameter(id,PnDiodeParameters::Cj0,e.cj0);
+            b.seedParameter(id,PnDiodeParameters::Vbi,e.vbi);
+            b.seedParameter(id,PnDiodeParameters::M,e.m);
+            b.seedParameter(id,PnDiodeParameters::FC,e.fc);
+            b.seedParameter(id,PnDiodeParameters::Tau,e.tau);
         }
         out.devices.push_back(id);
     }
@@ -179,6 +184,21 @@ int selfCheck() {
         parallel.wires.push_back({terminals[0],parallel.port[0]}); parallel.wires.push_back({terminals[1],parallel.port[1]});
         s.sourceElement=vi; result=runAnalysis(parallel,s);
         require(result.capacitance.size()==81 && std::abs(result.capacitance[40]-1e-6)<1e-15,"explicit C-V bias source");
+        for (auto kind : {Kind::PN,Kind::Schottky}) {
+            CircuitDocument diode;
+            diode.add(kind,{});
+            auto& e=diode.elements[0]; e.cj0=2e-9; e.vbi=.8; e.m=.5; e.fc=.4; e.tau=1e-8;
+            diode.ground=e.nodes[1]; diode.port=e.nodes;
+            diode.save(path); auto saved=CircuitDocument::load(path);
+            require(saved.elements[0].cj0==e.cj0 && saved.elements[0].vbi==e.vbi &&
+                    saved.elements[0].m==e.m && saved.elements[0].fc==e.fc && saved.elements[0].tau==e.tau,"diode JSON parameters");
+            std::filesystem::remove(path);
+            AnalysisSettings cv; cv.mode=Analysis::CV; cv.biasMin=-2; cv.biasMax=-.1; cv.biasPoints=5;
+            auto curve=runAnalysis(saved,cv);
+            require(curve.capacitance.size()==5,"diode C-V points");
+            for (size_t i=0;i<curve.x.size();++i)
+                require(std::abs(curve.capacitance[i]-e.cj0/std::sqrt(1-curve.x[i]/e.vbi))<1e-16,"diode C-V analytic");
+        }
         s=AnalysisSettings{};
         for (const auto& text : {"R0-p(R1-W1,C1)","R0-p(R1,C1)-p(R2,C2)","R0-p(S1,C1)","R0-p(R1,CPE1)","R0-p(R1,C1)-W1","R0-C1","R0-CPE1"}) {
             auto curves=runAnalysis(importString(text),s);

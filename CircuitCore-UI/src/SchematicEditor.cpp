@@ -20,7 +20,14 @@ bool SchematicEditor::properties(CircuitDocument& d) {
         changed|=logValue("DC value",e.value,-1e9,1e9);
     } else changed|=logValue("Value",e.value,1e-18,1e12);
     if (e.kind==Kind::CPE) changed|=logValue("Exponent n",e.secondary,.001,1);
-    if (e.kind==Kind::PN || e.kind==Kind::Schottky) changed|=logValue("Ideality n",e.secondary,.1,10);
+    if (e.kind==Kind::PN || e.kind==Kind::Schottky) {
+        changed|=logValue("Ideality n",e.secondary,.1,10);
+        changed|=logValue("Cj0 [F]",e.cj0,0,1);
+        changed|=logValue("Vbi [V]",e.vbi,1e-6,1e3);
+        changed|=logValue("Grading m",e.m,0,1);
+        changed|=logValue("FC",e.fc,0,.999);
+        changed|=logValue("tau [s]",e.tau,0,1);
+    }
     if (ImGui::Button("Rotate 90 (R)")) { e.rotation=(e.rotation+1)%4; changed=true; }
     ImGui::SameLine();
     if (ImGui::Button("Delete")) { d.erase(selected); reset(); return true; }

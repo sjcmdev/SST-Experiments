@@ -15,6 +15,7 @@ struct Element {
     Point position;
     int rotation = 0;
     double value = 100, secondary = 1;
+    double cj0 = 0, vbi = .7, m = .5, fc = .5, tau = 0;
 };
 struct Wire { int a, b; };
 struct CircuitDocument {
