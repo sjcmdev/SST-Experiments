@@ -1,0 +1,61 @@
+schema_version: 1
+last_updated: '2026-11-09'
+policy:
+  source_of_truth: explicit_user_approval
+  candidate_is_not_approval: true
+  promote_to_global_requires_approval: true
+  cross_application_transfer_requires_approval: true
+  retain_rejected_designs: true
+preferences:
+  - id: vis.compact
+    scope: global
+    status: approved_global
+    value: compact_engineering
+    rationale: High information density; no gratuitous whitespace; readable controls.
+    source: user_interview_2026-11-09
+  - id: vis.theme
+    scope: global
+    status: approved_global
+    value: dark_orange_reference_defect_studio
+    source: user_interview_2026-11-09
+  - id: vis.rounding
+    scope: global
+    status: approved_global
+    value: subtle_rounded
+    source: user_interview_2026-11-09
+  - id: vis.accent
+    scope: global
+    status: approved_global
+    value: balanced_orange
+    source: user_interview_2026-11-09
+  - id: vis.borders
+    scope: global
+    status: approved_global
+    value: subtle_borders
+    source: user_interview_2026-11-09
+  - id: vis.minimalism
+    scope: global
+    status: approved_global
+    value: visually_minimal_not_functionally_sparse
+    source: user_interview_2026-11-09
+  - id: workflow.prototype_first
+    scope: playground
+    status: approved_context
+    value: live_playground_before_app_integration
+    source: user_interview_2026-11-09
+  - id: workflow.edit_mode
+    scope: playground
+    status: approved_context
+    value: smart_responsive_drag_resize_with_manual_overrides
+    source: user_interview_2026-11-09
+  - id: workflow.agent_learning
+    scope: agent
+    status: approved_context
+    value: approved_examples_plus_inferred_candidates_separate
+    source: user_interview_2026-11-09
+  - id: vis.typography
+    scope: global
+    status: candidate
+    value: technical_hierarchy_plus_data_first
+    rationale: Assistant proposal only; user responded 'Ok', not an explicit A/B/C choice.
+    source: assistant_proposal_2026-11-09
