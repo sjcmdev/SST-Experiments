@@ -1,11 +1,8 @@
 
 cudaPath = os.getenv("CUDA_PATH")
-assert(
-    cudaPath ~= nil and cudaPath ~= "",
-    "\n\nERROR: CUDA_PATH is not set.\n" ..
-    "Install CUDA Toolkit and ensure CUDA_PATH environment variable is defined.\n" ..
-    "Expected format: C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\vX.Y\n"
-)
+function requireCuda()
+    assert(cudaPath ~= nil and cudaPath ~= "", "CUDA_PATH is required by this CUDA project")
+end
 
 cudaGencodeOptions = table.concat({
     "-gencode arch=compute_50,code=sm_50",
@@ -28,12 +25,18 @@ workspace "SST-Experiments"
     location "."
     configurations { "Debug", "Release" }
     platforms { "x64" }
-    startproject("Simplex-Experiment")
+    startproject(cudaPath and cudaPath ~= "" and "Simplex-Experiment" or "CircuitCore-UI")
 
     filter "system:windows"
         systemversion "latest"
 
     filter {}
 
-dofile(path.join("GPU-integration", "premake5.lua"))
-dofile(path.join("simplex-experiment", "premake5.lua"))
+if cudaPath and cudaPath ~= "" then
+    requireCuda()
+    dofile(path.join("GPU-integration", "premake5.lua"))
+    dofile(path.join("Simplex-Experiment", "premake5.lua"))
+else
+    print("CUDA_PATH unset: skipping GPU-integration and Simplex-Experiment")
+end
+dofile(path.join("CircuitCore-UI", "premake5.lua"))
