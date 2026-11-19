@@ -1,0 +1,103 @@
+{
+  "HZB_T181_6p": {
+    "points": 84,
+    "cpu": {
+      "max_relative": 1.830251696189691e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 7.948682121492505e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T181_6p:77"
+    },
+    "gpu": {
+      "max_relative": 1.5155880934124647e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 6.582115458073031e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T181_6p:78"
+    }
+  },
+  "HZB_T247_7p": {
+    "points": 98,
+    "cpu": {
+      "max_relative": 2.051028191294215e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 8.90750225707084e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T247_7p:61"
+    },
+    "gpu": {
+      "max_relative": 2.051028191294215e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 8.90750225707084e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T247_7p:61"
+    }
+  },
+  "HZB_T330_4p": {
+    "points": 72,
+    "cpu": {
+      "max_relative": 7.335505802426858e-16,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 3.1857696919632685e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T330_4p:33"
+    },
+    "gpu": {
+      "max_relative": 7.335505802426858e-16,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 3.1857696919632685e-16,
+      "sign_mismatches": 0,
+      "worst_id": "HZB_T330_4p:33"
+    }
+  },
+  "synthetic_forward_4p": {
+    "points": 58,
+    "cpu": {
+      "max_relative": 1.2151675421346953e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 5.27740558137035e-16,
+      "sign_mismatches": 0,
+      "worst_id": "synthetic_forward_4p:52"
+    },
+    "gpu": {
+      "max_relative": 1.2722949239067172e-15,
+      "max_absolute_near_zero_A": 0.0,
+      "nonfinite_finite_reference": 0,
+      "unrepresentable_reference": 0,
+      "domain_mismatch": 0,
+      "failures": 0,
+      "max_log10_abs_error": 5.525506648062045e-16,
+      "sign_mismatches": 0,
+      "worst_id": "synthetic_forward_4p:55"
+    }
+  }
+}
+PASS 0

@@ -1,0 +1,162 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.0
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+Generated variants; baseline remains #include of JFM gpu_backend.cu
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build
+[ 11%] Building CUDA object CMakeFiles/gpu_fit_bench.dir/bench.cu.obj
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(186): warning #221-D: floating-point value does not fit in required floating-point type
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                                    ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(192): warning #221-D: floating-point value does not fit in required floating-point type
+      if (__any_sync(0xffffffff,invalid)) return Real(((float)(1e+300)));
+                                                       ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(197): warning #221-D: floating-point value does not fit in required floating-point type
+          chi2 += (!(measured[i] > 0.0) || !(current > Real(0.0)) || !isfinite(r)) ? Real(((float)(1e+300))) : r*r;
+                                                                                           ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(214): warning #221-D: floating-point value does not fit in required floating-point type
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                                    ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\bench.cu(34): warning #221-D: floating-point value does not fit in required floating-point type
+   for(int i=0;i<count;++i){double x=evaluateJFMCurrent_d(model,v[i],pa,layout.T),y=evaluateJFMCurrent_d(model,v[i],pb,layout.T);if(!isfinite(x)||!isfinite(y)){e=((float)(1e+300));break;}e=fmax(e,fabs(x-y)/fmax(fabs(y),1e-300));}error[s]=e;
+                                                                                                                                                                   ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\bench.cu(34): warning #221-D: floating-point value does not fit in required floating-point type
+   for(int i=0;i<count;++i){double x=evaluateJFMCurrent_d(model,v[i],pa,layout.T),y=evaluateJFMCurrent_d(model,v[i],pb,layout.T);if(!isfinite(x)||!isfinite(y)){e=((float)(1e+300));break;}e=fmax(e,fabs(x-y)/fmax(fabs(y),1e-300));}error[s]=e;
+                                                                                                                                                                   ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(186): warning #221-D: floating-point value does not fit in required floating-point type
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                                    ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Real *]" at line 381
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(192): warning #221-D: floating-point value does not fit in required floating-point type
+      if (__any_sync(0xffffffff,invalid)) return Real(((float)(1e+300)));
+                                                       ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Real *]" at line 381
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(197): warning #221-D: floating-point value does not fit in required floating-point type
+          chi2 += (!(measured[i] > 0.0) || !(current > Real(0.0)) || !isfinite(r)) ? Real(((float)(1e+300))) : r*r;
+                                                                                           ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Real *]" at line 381
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(186): warning #177-D: variable "kDeviceInf" was declared but never referenced
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                 ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Real *]" at line 381
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(186): warning #221-D: floating-point value does not fit in required floating-point type
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                                    ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Vertices::Row]" at line 432
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(192): warning #221-D: floating-point value does not fit in required floating-point type
+      if (__any_sync(0xffffffff,invalid)) return Real(((float)(1e+300)));
+                                                       ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Vertices::Row]" at line 432
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(197): warning #221-D: floating-point value does not fit in required floating-point type
+          chi2 += (!(measured[i] > 0.0) || !(current > Real(0.0)) || !isfinite(r)) ? Real(((float)(1e+300))) : r*r;
+                                                                                           ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Vertices::Row]" at line 432
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(186): warning #177-D: variable "kDeviceInf" was declared but never referenced
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                 ^
+          detected during instantiation of "warp64::Real warp64::evaluateChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, const double *, int) [with P=warp64::Vertices::Row]" at line 432
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build/variants.cuh(214): warning #221-D: floating-point value does not fit in required floating-point type
+      const Real kDeviceInf = Real(((float)(1e+300)));
+                                    ^
+          detected during instantiation of "warp64::Real warp64::evaluateFinalChi2Serial_d(GpuModelType, const GpuParamLayout &, P, const double *, const double *, warp64::Real, int) [with P=warp64::Vertices::Row]" at line 475
+
+ptxas info    : 272 bytes gmem, 16 bytes cmem[4]
+ptxas info    : Compiling entry function '_ZN6warp6417simplexFullKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iyddP11GpuMcResult' for 'sm_89'
+ptxas info    : Function properties for _ZN6warp6417simplexFullKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iyddP11GpuMcResult
+    496 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 108 registers, used 0 barriers, 496 bytes cumulative stack size, 18432 bytes smem, 760 bytes cmem[0], 520 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03317simplexFullKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iyddP11GpuMcResult' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03317simplexFullKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iyddP11GpuMcResult
+    1072 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 0 barriers, 1072 bytes cumulative stack size, 760 bytes cmem[0], 520 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03320simplexOneStepKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_iP20GpuSimplexStepResult' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03320simplexOneStepKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_iP20GpuSimplexStepResult
+    1008 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 70 registers, used 0 barriers, 1008 bytes cumulative stack size, 728 bytes cmem[0], 512 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03318simplexTraceKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iiPNS_21GpuSimplexTraceResultE' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03318simplexTraceKernelE12GpuModelType14GpuParamLayout11GpuNmConfigPKdS4_S4_S4_iiPNS_21GpuSimplexTraceResultE
+    1120 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 78 registers, used 0 barriers, 1120 bytes cumulative stack size, 736 bytes cmem[0], 504 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03323addPercentNoiseMcKernelEPKdS1_Pdyii' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03323addPercentNoiseMcKernelEPKdS1_Pdyii
+    48 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 34 registers, used 0 barriers, 48 bytes cumulative stack size, 392 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03321addPercentNoiseKernelEPKdPddyi' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03321addPercentNoiseKernelEPKdPddyi
+    48 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 48 bytes cumulative stack size, 388 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03321evaluateCurrentKernelE12GpuModelTypePKdS2_dPdi' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03321evaluateCurrentKernelE12GpuModelTypePKdS2_dPdi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers, 396 bytes cmem[0], 464 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03322validateLambertWKernelEPKdPdS2_i' for 'sm_89'
+ptxas info    : Function properties for _ZN40_GLOBAL__N__97170590_8_bench_cu_78eed03322validateLambertWKernelEPKdPdS2_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 33 registers, used 0 barriers, 380 bytes cmem[0], 392 bytes cmem[2]
+ptxas info    : Compiling entry function '_Z15compareCurrents12GpuModelType14GpuParamLayoutPKdiPK11GpuMcResultS5_Pdi' for 'sm_89'
+ptxas info    : Function properties for _Z15compareCurrents12GpuModelType14GpuParamLayoutPKdiPK11GpuMcResultS5_Pdi
+    128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 72 registers, used 0 barriers, 128 bytes cumulative stack size, 652 bytes cmem[0], 480 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_Z12threadKernel12GpuModelType14GpuParamLayout11GpuNmConfigPKdS3_S3_S3_iyddP11GpuMcResulti' for 'sm_89'
+ptxas info    : Function properties for _Z12threadKernel12GpuModelType14GpuParamLayout11GpuNmConfigPKdS3_S3_S3_iyddP11GpuMcResulti
+    1072 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 90 registers, used 0 barriers, 1072 bytes cumulative stack size, 764 bytes cmem[0], 520 bytes cmem[2]
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+bench.cu
+tmpxft_0000dacc_00000000-10_bench.cudafe1.cpp
+[ 22%] Building CXX object CMakeFiles/gpu_fit_bench.dir/case_bridge.cpp.obj
+case_bridge.cpp
+[ 33%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Prototypes/Prototypes/JFM/src/Analysis/Solver/solver/diode_objective.cpp.obj
+diode_objective.cpp
+[ 44%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Prototypes/Prototypes/JFM/src/Analysis/Solver/solver/objective.cpp.obj
+objective.cpp
+[ 55%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Libraries/SST-Math/src/nelder_mead.cpp.obj
+nelder_mead.cpp
+[ 66%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Libraries/SST-Math/src/param_utils.cpp.obj
+param_utils.cpp
+[ 77%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Libraries/SST-Math/src/lambert_w.cpp.obj
+lambert_w.cpp
+[ 88%] Building CXX object CMakeFiles/gpu_fit_bench.dir/D_/SJCM/01_SemiconductorStudio/SST-Libraries/SST-Physics/src/iv.cpp.obj
+iv.cpp
+[100%] Linking CXX executable gpu_fit_bench.exe
+[100%] Built target gpu_fit_bench

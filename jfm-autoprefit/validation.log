@@ -1,0 +1,3 @@
+PASS: bytecode build (6 scripts) in D:\SJCM\01_SemiconductorStudio\SST-Experiments\build\jfm-autoprefit
+TEST_CWD: D:\SJCM\01_SemiconductorStudio\SST-Experiments\build\jfm-autoprefit
+PASS: entire experiment selfcheck.py suite (residual structure, validation, parameter recovery, degeneracy, JSON, series)

@@ -1,0 +1,36 @@
+Internal ctest changing into directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build
+UpdateCTestConfiguration  from :D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build/DartConfiguration.tcl
+Test project D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: numerical_self_check
+
+1: Test command: D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\build\gpu_fit_bench.exe "--check"
+1: Working Directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build
+1: Test timeout computed to be: 10000000
+1: GPU,NVIDIA GeForce RTX 4060,sm_89
+1: variant,precision,samples,wall_ms,fits_per_s,converged_fraction,mean_iterations,max_relative_param_diff
+1: CPU_CHECK,0,samples=100,max_relative_param_diff=0,iteration_mismatches=0
+1: G0,double,100,11.6614,8575.29970672,0,500,0
+1: A,double,100,10.4461,9572.95067059,0,500,0
+1: B,double,100,13.0898,7639.53612737,0,500,0
+1: B,float,100,7.4726,13382.2230549,0,500,8.7255026974e-09
+1: B,float-float,100,21.2757,4700.19787833,0,500,1.37863435426e-16
+1: MODEL_CHECK,float_max_relative_diff=8.95488285815e-07,float_float_max_relative_diff=6.81066053171e-14
+1: CPU_CHECK,1,samples=100,max_relative_param_diff=6.63627453334e-08,iteration_mismatches=0
+1: POSITIVE_DIAGNOSTIC,1,max_relative_param_diff=0,converged=1,mean_iterations=500
+1: POSITIVE_DIAGNOSTIC,2,max_relative_param_diff=1.2254291882e-07,converged=1,mean_iterations=500
+1: POSITIVE_DIAGNOSTIC,3,max_relative_param_diff=0.0100467473556,converged=1,mean_iterations=500
+1: POSITIVE_DIAGNOSTIC,4,max_relative_param_diff=4.26585446179e-07,converged=1,mean_iterations=500
+1: SELF_CHECK_PASS
+1/1 Test #1: numerical_self_check .............   Passed    5.17 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   5.17 sec

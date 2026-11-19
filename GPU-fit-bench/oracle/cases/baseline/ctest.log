@@ -1,0 +1,58 @@
+Start testing: Nov 18 22:29 Central European Standard Time
+----------------------------------------------------------
+1/2 Testing: oracle_reference_self_check
+1/2 Test: oracle_reference_self_check
+Command: "D:/Programming/Python/globall/python.exe" "D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/check.py" "--self-test"
+Directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/build
+"oracle_reference_self_check" start time: Nov 18 22:29 Central European Standard Time
+Output:
+----------------------------------------------------------
+PASS reference self-check; IFT vs finite differences max scaled error 5.63734e-23
+<end of output>
+Test time =   0.19 sec
+----------------------------------------------------------
+Test Passed.
+"oracle_reference_self_check" end time: Nov 18 22:29 Central European Standard Time
+"oracle_reference_self_check" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: oracle_double_gate
+2/2 Test: oracle_double_gate
+Command: "D:/Programming/Python/globall/python.exe" "D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/check.py" "--probe" "D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/build/jfm_oracle.exe" "--output" "D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/build/results"
+Directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/build
+"oracle_double_gate" start time: Nov 18 22:29 Central European Standard Time
+Output:
+----------------------------------------------------------
+Evaluating 20540 cases at 50 digits
+  2000/20540
+  4000/20540
+  6000/20540
+  8000/20540
+  10000/20540
+  12000/20540
+  14000/20540
+  16000/20540
+  18000/20540
+  20000/20540
+| Model | N | CPU max rel | GPU max rel | CPU/GPU NaN* | max ULP |
+|---|---:|---:|---:|---:|---:|
+| SD0 | 1784 | 4.04e-14 | 4.04e-14 | 0/0 | 109 |
+| SDRs | 1834 | 5.34e-15 | 5.34e-15 | 49/49 | 54 |
+| SDRsh | 1829 | 1 | 1 | 2/2 | 157 |
+| SDRsRsh | 1919 | 8.88 | 8.88 | 89/89 | 58 |
+| SD0Iph | 1829 | 1.89e-06 | 1.89e-06 | 0/0 | 330 |
+| SDRsIph | 1919 | 1.51e-06 | 1.51e-06 | 89/89 | 57 |
+| SDRshIph | 1909 | 2.01e-09 | 2.01e-09 | 2/2 | 196 |
+| SDRsRshIph | 2079 | 1 | 1 | 169/169 | 120 |
+| SDRsRshAlphaRsh2 | 2399 | 6.16 | 11.2 | 265/265 | 3570457852772352 |
+| SDRsRshAlphaRsh2Iph | 3039 | 1 | 1 | 521/521 | 72 |
+FAIL (2464 path/case failures)
+<end of output>
+Test time =  21.57 sec
+----------------------------------------------------------
+Test Failed.
+"oracle_double_gate" end time: Nov 18 22:30 Central European Standard Time
+"oracle_double_gate" time elapsed: 00:00:21
+----------------------------------------------------------
+
+End testing: Nov 18 22:30 Central European Standard Time

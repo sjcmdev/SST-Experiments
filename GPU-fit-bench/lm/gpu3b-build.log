@@ -1,0 +1,53 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.0
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+[ 50%] Building CUDA object CMakeFiles/lm_bench.dir/bench.cu.obj
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(17): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x>709.782712893384)return ((float)(1e+300));
+                                 ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(30): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x==0)return -((float)(1e+300));
+                    ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(40): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x<=-1)return x==-1?-((float)(1e+300)):(__builtin_nanf("0"));
+                           ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(50): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x==0)return y>0?0:y==0?1:((float)(1e+300));
+                                ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(17): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x>709.782712893384)return ((float)(1e+300));
+                                 ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(30): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x==0)return -((float)(1e+300));
+                    ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(40): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x<=-1)return x==-1?-((float)(1e+300)):(__builtin_nanf("0"));
+                           ^
+
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(50): warning #221-D: floating-point value does not fit in required floating-point type
+   if(x==0)return y>0?0:y==0?1:((float)(1e+300));
+                                ^
+
+bench.cu
+tmpxft_00005ab4_00000000-10_bench.cudafe1.cpp
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(12): warning C4068: unknown pragma 'unroll'
+D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\shared_math.cuh(26): warning C4068: unknown pragma 'unroll'
+[100%] Linking CUDA executable lm_bench.exe
+[100%] Built target lm_bench

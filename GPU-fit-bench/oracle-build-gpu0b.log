@@ -1,0 +1,15 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.0
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/oracle/build
+[ 25%] Building CUDA object CMakeFiles/jfm_oracle.dir/probe.cu.obj
+probe.cu
+tmpxft_0000a5c4_00000000-10_probe.cudafe1.cpp
+[ 50%] Linking CXX executable jfm_oracle.exe
+[100%] Built target jfm_oracle

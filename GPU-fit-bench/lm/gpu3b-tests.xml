@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="8"
+	failures="1"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="33"
+	timestamp="2026-11-19T03:19:41"
+	>
+	<testcase name="analytic_jacobian_gate" classname="analytic_jacobian_gate" time="5.68966" status="run">
+		<properties/>
+		<system-out>{
+  "points": 3280,
+  "unrepresentable_points": 6,
+  "maximum_relative_error": {
+    "cpu_vs_fixed": 1.7393007186405072e-11,
+    "gpu_vs_fixed": 1.7393007186405072e-11,
+    "cpu_vs_mpmath": 7.892977448351214e-14,
+    "gpu_vs_mpmath": 7.892977448351214e-14
+  },
+  "worst": {
+    "cpu_vs_mpmath": {
+      "id": "cancellation",
+      "voltage_V": 0.1
+    },
+    "gpu_vs_mpmath": {
+      "id": "cancellation",
+      "voltage_V": 0.1
+    },
+    "gpu_vs_fixed": {
+      "id": "junction_zero_neighbors",
+      "voltage_V": 0.0009999999999999998
+    },
+    "cpu_vs_fixed": {
+      "id": "junction_zero_neighbors",
+      "voltage_V": 0.0009999999999999998
+    }
+  },
+  "bench_maximum_relative_error": {
+    "cpu_vs_fixed": 3.1633197474445758e-15,
+    "gpu_vs_fixed": 3.1633197474445758e-15,
+    "cpu_vs_mpmath": 3.4705518212835272e-15,
+    "gpu_vs_mpmath": 3.4705518212835272e-15
+  },
+  "jacobian_pointwise_max_relative_error": {
+    "HZB_T181_6p": {
+      "I0_A": {
+        "cpu_current": 6.738467632635523e-15,
+        "gpu_current...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="current_accuracy_gate" classname="current_accuracy_gate" time="6.46734" status="run">
+		<properties/>
+		<system-out>{
+  "points": 3280,
+  "unrepresentable_points": 6,
+  "maximum_relative_error": {
+    "cpu_vs_fixed": 1.7393007186405072e-11,
+    "gpu_vs_fixed": 1.7393007186405072e-11,
+    "cpu_vs_mpmath": 7.892977448351214e-14,
+    "gpu_vs_mpmath": 7.892977448351214e-14
+  },
+  "worst": {
+    "cpu_vs_mpmath": {
+      "id": "cancellation",
+      "voltage_V": 0.1
+    },
+    "gpu_vs_mpmath": {
+      "id": "cancellation",
+      "voltage_V": 0.1
+    },
+    "gpu_vs_fixed": {
+      "id": "junction_zero_neighbors",
+      "voltage_V": 0.0009999999999999998
+    },
+    "cpu_vs_fixed": {
+      "id": "junction_zero_neighbors",
+      "voltage_V": 0.0009999999999999998
+    }
+  },
+  "bench_maximum_relative_error": {
+    "cpu_vs_fixed": 3.1633197474445758e-15,
+    "gpu_vs_fixed": 3.1633197474445758e-15,
+    "cpu_vs_mpmath": 3.4705518212835272e-15,
+    "gpu_vs_mpmath": 3.4705518212835272e-15
+  },
+  "jacobian_pointwise_max_relative_error": {
+    "HZB_T181_6p": {
+      "I0_A": {
+        "cpu_current": 6.738467632635523e-15,
+        "gpu_current...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="numerical_self_check" classname="numerical_self_check" time="8.71742" status="run">
+		<properties/>
+		<system-out>HZB_T181_6p 64 NM_max ms=263.436 CPU/GPU=0
+HZB_T181_6p 64 NM_convergence ms=1236.52 CPU/GPU=0
+HZB_T181_6p 64 LM ms=129.043 CPU/GPU=3.00071e-07
+HZB_T247_7p 64 NM_max ms=302.641 CPU/GPU=0
+HZB_T247_7p 64 NM_convergence ms=1569.13 CPU/GPU=0
+HZB_T247_7p 64 LM ms=1368.75 CPU/GPU=2.21533e-05
+HZB_T330_4p 64 NM_max ms=183.332 CPU/GPU=0
+HZB_T330_4p 64 NM_convergence ms=781.566 CPU/GPU=0
+HZB_T330_4p 64 LM ms=13.5915 CPU/GPU=1.25472e-08
+synthetic_forward_4p 64 NM_max ms=1471.76 CPU/GPU=0
+synthetic_forward_4p 64 NM_convergence ms=558.673 CPU/GPU=0
+synthetic_forward_4p 64 LM ms=17.1578 CPU/GPU=8.49594e-08
+NUMERICAL_SELF_CHECK_PASS
+</system-out>
+	</testcase>
+	<testcase name="cpu_gpu_parameter_gate" classname="cpu_gpu_parameter_gate" time="0.0371406" status="fail">
+		<failure message="Failed"/>
+		<properties/>
+		<system-out>HZB_T181_6p 64 17 3.0007127506637057e-07
+HZB_T247_7p 64 15 2.215328316713781e-05
+HZB_T330_4p 64 17 1.25472338992222e-08
+synthetic_forward_4p 64 15 8.495936416858232e-08
+Traceback (most recent call last):
+  File "D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\check_parity.py", line 11, in &lt;module&gt;
+    assert all(r['cpu_parity_failures'] == 0 for r in runs), 'CPU/GPU parameter gate 1e-10 failed'
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CPU/GPU parameter gate 1e-10 failed
+</system-out>
+	</testcase>
+	<testcase name="gpu3b_analysis_self_check" classname="gpu3b_analysis_self_check" time="0.461711" status="run">
+		<properties/>
+		<system-out>GPU3B_ANALYSIS_SELF_CHECK_PASS 40
+</system-out>
+	</testcase>
+	<testcase name="gpu3b_variant_self_check" classname="gpu3b_variant_self_check" time="5.33474" status="run">
+		<properties/>
+		<system-out>HZB_T181_6p 64 flags=9 GPU_ms=51.9879 CPU_ms=14.7022
+HZB_T247_7p 64 flags=9 GPU_ms=1464.47 CPU_ms=302.759
+HZB_T330_4p 64 flags=9 GPU_ms=18.616 CPU_ms=13.5833
+synthetic_forward_4p 64 flags=9 GPU_ms=16.061 CPU_ms=7.3425
+</system-out>
+	</testcase>
+	<testcase name="gpu3b_shared_math_self_check" classname="gpu3b_shared_math_self_check" time="6.24412" status="run">
+		<properties/>
+		<system-out>HZB_T181_6p 64 flags=425 GPU_ms=366.427 CPU_ms=90.2146
+HZB_T247_7p 64 flags=425 GPU_ms=1081.46 CPU_ms=212.159
+HZB_T330_4p 64 flags=425 GPU_ms=320.766 CPU_ms=72.6171
+synthetic_forward_4p 64 flags=425 GPU_ms=32.0424 CPU_ms=25.912
+</system-out>
+	</testcase>
+	<testcase name="gpu3b_shared_parameter_gate" classname="gpu3b_shared_parameter_gate" time="0.32277" status="run">
+		<properties/>
+		<system-out>HZB_T181_6p original parameter gate 0.0 chi2 0.0
+HZB_T247_7p original parameter gate 0.0 chi2 0.0
+HZB_T330_4p original parameter gate 0.0 chi2 0.0
+synthetic_forward_4p original parameter gate 0.0 chi2 0.0
+</system-out>
+	</testcase>
+</testsuite>

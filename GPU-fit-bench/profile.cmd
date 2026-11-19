@@ -1,0 +1,2 @@
+@echo off
+"C:\Program Files\NVIDIA Corporation\Nsight Compute 2024.3.0\target\windows-desktop-win7-x64\ncu.exe" --kernel-name "regex:.*simplexFullKernel.*" --launch-skip 1 --launch-count 1 --section LaunchStats --section Occupancy --section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/build/gpu_fit_bench.exe --profile

@@ -1,0 +1,15 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.0
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+[ 50%] Building CUDA object CMakeFiles/lm_bench.dir/bench.cu.obj
+bench.cu
+tmpxft_0000dee4_00000000-10_bench.cudafe1.cpp
+[100%] Linking CUDA executable lm_bench.exe
+[100%] Built target lm_bench

@@ -1,0 +1,207 @@
+Internal ctest changing into directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+Test project D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+    Start 1: analytic_jacobian_gate
+1/4 Test #1: analytic_jacobian_gate ...........   Passed    2.94 sec
+    Start 2: current_accuracy_gate
+2/4 Test #2: current_accuracy_gate ............***Failed    2.94 sec
+{
+  "points": 1637,
+  "unrepresentable_points": 3,
+  "maximum_relative_error": {
+    "cpu_vs_fixed": 0.0,
+    "gpu_vs_fixed": 6.987033322872788e-16,
+    "cpu_vs_mpmath": 1.7181650900672668e-11,
+    "gpu_vs_mpmath": 1.7181650900672668e-11
+  },
+  "worst": {
+    "cpu_vs_mpmath": {
+      "id": "edge_3_1000000000.0",
+      "voltage_V": 0.001
+    },
+    "gpu_vs_mpmath": {
+      "id": "edge_3_1000000000.0",
+      "voltage_V": 0.001
+    },
+    "gpu_vs_fixed": {
+      "id": "HZB_T181_6p.json.resolved.json_start0",
+      "voltage_V": 0.13
+    }
+  },
+  "bench_maximum_relative_error": {
+    "cpu_vs_fixed": 0.0,
+    "gpu_vs_fixed": 6.987033322872788e-16,
+    "cpu_vs_mpmath": 3.4705518212835272e-15,
+    "gpu_vs_mpmath": 3.4705518212835272e-15
+  },
+  "jacobian_pointwise_max_relative_error": {
+    "HZB_T181_6p": {
+      "I0_A": {
+        "cpu_current": 6.738467632635523e-15,
+        "gpu_current": 6.738467632635523e-15,
+        "cpu_residual": 6.57514233804738e-15,
+        "gpu_residual": 6.57514233804738e-15
+      },
+      "n": {
+        "cpu_current": 2.095153082553175e-14,
+        "gpu_current": 2.095153082553175e-14,
+        "cpu_residual": 1.9056310437462056e-14,
+        "gpu_residual": 1.9056310437462056e-14
+      },
+      "Rs_ohm": {
+        "cpu_current": 1.1128763914972388e-14,
+        "gpu_current": 1.1128763914972388e-14,
+        "cpu_residual": 9.759395038137445e-15,
+        "gpu_residual": 9.759395038137445e-15
+      },
+      "Rsh_ohm": {
+        "cpu_current": 8.976483518244004e-16,
+        "gpu_current": 8.976483518244004e-16,
+        "cpu_residual": 3.6057456515004985e-15,
+        "gpu_residual": 3.6057456515004985e-15
+      },
+      "alpha": {
+        "cpu_current": 2.1709780341895937e-15,
+        "gpu_current": 2.1709780341895937e-15,
+        "cpu_residual": 3.2764478748846293e-15,
+        "gpu_residual": 3.2764478748846293e-15
+      },
+      "Rsh2_V_pow_alpha_per_A": {
+        "cpu_current": 1.9986599920133864e-15,
+        "gpu_current": 1.9986599920133864e-15,
+        "cpu_residual": 3.6574714905992436e-15,
+        "gpu_residual": 3.6574714905992436e-15
+      }
+    },
+    "HZB_T247_7p": {
+      "I0_A": {
+        "cpu_current": 5.30246615633136e-15,
+        "gpu_current": 5.30246615633136e-15,
+        "cpu_residual": 5.31144913787401e-15,
+        "gpu_residual": 5.31144913787401e-15
+      },
+      "n": {
+        "cpu_current": 1.003735182030586e-14,
+        "gpu_current": 1.003735182030586e-14,
+        "cpu_residual": 7.082470723598946e-15,
+        "gpu_residual": 7.082470723598946e-15
+      },
+      "Rs_ohm": {
+        "cpu_current": 7.590002065201888e-15,
+        "gpu_current": 7.590002065201888e-15,
+        "cpu_residual": 5.701016473449454e-15,
+        "gpu_residual": 5.701016473449454e-15
+      },
+      "Rsh_ohm": {
+        "cpu_current": 1.0168039959655933e-15,
+        "gpu_current": 1.0168039959655933e-15,
+        "cpu_residual": 2.8312567478805524e-15,
+        "gpu_residual": 2.8312567478805524e-15
+      },
+      "alpha": {
+        "cpu_current": 1.0807273885601616e-15,
+        "gpu_current": 1.0807273885601616e-15,
+        "cpu_residual": 2.919707609576606e-15,
+        "gpu_residual": 2.919707609576606e-15
+      },
+      "Rsh2_V_pow_alpha_per_A": {
+        "cpu_current": 1.3287390960253278e-15,
+        "gpu_current": 1.3287390960253278e-15,
+        "cpu_residual": 2.9056200545096212e-15,
+        "gpu_residual": 2.9056200545096212e-15
+      },
+      "Iph_A": {
+        "cpu_current": 4.5158173472226315e-70,
+        "gpu_current": 4.5158173472226315e-70,
+        "cpu_residual": 2.8407200564151085e-15,
+        "gpu_residual": 2.8407200564151085e-15
+      }
+    },
+    "HZB_T330_4p": {
+      "I0_A": {
+        "cpu_current": 3.433564599562446e-15,
+        "gpu_current": 3.433564599562446e-15,
+        "cpu_residual": 2.9350028284500367e-15,
+        "gpu_residual": 2.9350028284500367e-15
+      },
+      "n": {
+        "cpu_current": 5.022159950567568e-15,
+        "gpu_current": 5.022159950567568e-15,
+        "cpu_residual": 4.18298547654866e-15,
+        "gpu_residual": 4.18298547654866e-15
+      },
+      "Rs_ohm": {
+        "cpu_current": 5.43203328921908e-15,
+        "gpu_current": 5.43203328921908e-15,
+        "cpu_residual": 4.026591893676681e-15,
+        "gpu_residual": 4.026591893676681e-15
+      },
+      "Rsh_ohm": {
+        "cpu_current": 5.717416327579769e-16,
+        "gpu_current": 5.717416327579769e-16,
+        "cpu_residual": 2.228289439030212e-15,
+        "gpu_residual": 2.228289439030212e-15
+      }
+    },
+    "synthetic_forward_4p": {
+      "I0_A": {
+        "cpu_current": 2.6203205130067633e-15,
+        "gpu_current": 2.6203205130067633e-15,
+        "cpu_residual": 2.428227694247401e-15,
+        "gpu_residual": 2.428227694247401e-15
+      },
+      "n": {
+        "cpu_current": 3.230047005931048e-15,
+        "gpu_current": 3.230047005931048e-15,
+        "cpu_residual": 2.2852528918357472e-15,
+        "gpu_residual": 2.2852528918357472e-15
+      },
+      "Rs_ohm": {
+        "cpu_current": 5.019365894116316e-15,
+        "gpu_current": 5.019365894116316e-15,
+        "cpu_residual": 3.1277244255226395e-15,
+        "gpu_residual": 3.1277244255226395e-15
+      },
+      "Rsh_ohm": {
+        "cpu_current": 1.826250690567589e-15,
+        "gpu_current": 1.826250690567589e-15,
+        "cpu_residual": 2.3424202304379664e-15,
+        "gpu_residual": 2.3424202304379664e-15
+      }
+    }
+  },
+  "current_passed": false,
+  "jacobian_passed": true,
+  "passed": false
+}
+Traceback (most recent call last):
+  File "D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\check_current.py", line 126, in <module>
+    prepare() if sys.argv[1] == 'prepare' else check(sys.argv[1])
+                                               ~~~~~^^^^^^^^^^^^^
+  File "D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\check_current.py", line 122, in check
+    assert result[{'jacobian': 'jacobian_passed', 'current': 'current_passed'}.get(mode, 'passed')], mode+' accuracy gate failed'
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: current accuracy gate failed
+
+    Start 3: numerical_self_check
+3/4 Test #3: numerical_self_check .............   Passed    8.85 sec
+    Start 4: cpu_gpu_parameter_gate
+4/4 Test #4: cpu_gpu_parameter_gate ...........***Failed    0.04 sec
+HZB_T181_6p 64 17 3.0007127506637057e-07
+HZB_T247_7p 64 15 2.215328316713781e-05
+HZB_T330_4p 64 17 1.25472338992222e-08
+synthetic_forward_4p 64 15 8.495936416858232e-08
+Traceback (most recent call last):
+  File "D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\check_parity.py", line 11, in <module>
+    assert all(r['cpu_parity_failures'] == 0 for r in runs), 'CPU/GPU parameter gate 1e-10 failed'
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CPU/GPU parameter gate 1e-10 failed
+
+
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =  14.78 sec
+
+The following tests FAILED:
+	  2 - current_accuracy_gate (Failed)
+	  4 - cpu_gpu_parameter_gate (Failed)
+Errors while running CTest

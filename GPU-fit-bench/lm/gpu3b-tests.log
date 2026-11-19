@@ -1,0 +1,36 @@
+Internal ctest changing into directory: D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+Test project D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/lm/build
+    Start 1: analytic_jacobian_gate
+1/8 Test #1: analytic_jacobian_gate ...........   Passed    5.69 sec
+    Start 2: current_accuracy_gate
+2/8 Test #2: current_accuracy_gate ............   Passed    6.47 sec
+    Start 3: numerical_self_check
+3/8 Test #3: numerical_self_check .............   Passed    8.72 sec
+    Start 4: cpu_gpu_parameter_gate
+4/8 Test #4: cpu_gpu_parameter_gate ...........***Failed    0.04 sec
+HZB_T181_6p 64 17 3.0007127506637057e-07
+HZB_T247_7p 64 15 2.215328316713781e-05
+HZB_T330_4p 64 17 1.25472338992222e-08
+synthetic_forward_4p 64 15 8.495936416858232e-08
+Traceback (most recent call last):
+  File "D:\SJCM\01_SemiconductorStudio\SST-Experiments\GPU-fit-bench\lm\check_parity.py", line 11, in <module>
+    assert all(r['cpu_parity_failures'] == 0 for r in runs), 'CPU/GPU parameter gate 1e-10 failed'
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CPU/GPU parameter gate 1e-10 failed
+
+    Start 5: gpu3b_analysis_self_check
+5/8 Test #5: gpu3b_analysis_self_check ........   Passed    0.46 sec
+    Start 6: gpu3b_variant_self_check
+6/8 Test #6: gpu3b_variant_self_check .........   Passed    5.33 sec
+    Start 7: gpu3b_shared_math_self_check
+7/8 Test #7: gpu3b_shared_math_self_check .....   Passed    6.24 sec
+    Start 8: gpu3b_shared_parameter_gate
+8/8 Test #8: gpu3b_shared_parameter_gate ......   Passed    0.32 sec
+
+88% tests passed, 1 tests failed out of 8
+
+Total Test time (real) =  33.28 sec
+
+The following tests FAILED:
+	  4 - cpu_gpu_parameter_gate (Failed)
+Errors while running CTest
