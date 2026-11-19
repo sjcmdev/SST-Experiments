@@ -166,7 +166,7 @@ def generated_current(desc):
     return '\n'.join(code)
 
 
-def source(desc, builtin=False):
+def source(desc, builtin=False, outline=True):
     parse(desc)
     solver = (LM/'solver.cuh').read_text()
     shared = (LM/'shared_math.cuh').read_text()
@@ -196,6 +196,9 @@ def source(desc, builtin=False):
                           f'HD inline bool logarithmic(int total) {{return {choices(logged)};}}', variants)
     text = '\n'.join((TYPES.read_text(), shared.join(solver.split('#include "shared_math.cuh"')), variants))
     text = re.sub(r'^#(?:include|pragma once|define HD).*$', '', text, flags=re.M)
+    if not builtin and outline:
+        # Avoid cloning the full model/Jacobian into every LM objective call site.
+        text = text.replace('HD inline double current(', 'HD JIT_CURRENT double current(')
     text = text.replace('std::numeric_limits<double>::infinity()', 'JIT_INFINITY')
     text = re.sub(r'constexpr double (shared_inf|inf)\s*=\s*JIT_INFINITY;',
                   lambda m: '#ifdef __CUDACC_RTC__\n#define '+m[1]+' JIT_INFINITY\n#else\n'+m[0]+'\n#endif', text)
@@ -215,6 +218,13 @@ using namespace std;
 #else
 #define HD
 #endif
+#endif
+'''
+    if not builtin and outline:
+        preamble += '''#ifdef __CUDACC_RTC__
+#define JIT_CURRENT __noinline__
+#else
+#define JIT_CURRENT inline
 #endif
 '''
     wrappers = '''
@@ -242,6 +252,20 @@ extern "C" __declspec(dllexport) void batch_fit(int model,const GpuParamLayout* 
 #endif
 '''
     return preamble + text + wrappers
+
+
+def split_source(desc):
+    """One model-independent solver fatbin; model and coordinate predicates link in."""
+    text = source(desc, outline=False)
+    a, b = text.index('HD inline double current('), text.index('HD inline void full(')
+    predicates = re.findall(r'HD inline bool (?:conductance|logarithmic)\([^\n]+', text)
+    model = text[:a] + text[a:b].replace('HD inline double current(', 'HD double current(')
+    variant_enum = re.search(r'enum Variant \{[^}]+\};', text)[0]
+    model += variant_enum + '\n' + '\n'.join(p.replace('HD inline', 'HD') for p in predicates) + '\n}\n'
+    solver = text[:a] + 'HD double current(GpuModelType,double,const double*,double,double* =nullptr,bool =false);\n' + text[b:]
+    for predicate in predicates:
+        solver = solver.replace(predicate, predicate[:predicate.index(' {')].replace('HD inline', 'HD')+';')
+    return solver, model
 
 
 def prepare(destination, description_files=()):
@@ -283,6 +307,7 @@ def prepare(destination, description_files=()):
         (destination/f'{name}.cu').write_text(code)
     (destination/'builtin.cpp').write_text(source(models[0], True))
     (destination/'builtin.cu').write_text(source(models[0], True))
+    (destination/'lm_lto.cu').write_text(split_source(models[0])[0])
     (destination/'models.json').write_text(json.dumps(models, indent=2)+'\n')
 
 

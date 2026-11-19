@@ -21,10 +21,15 @@ endforeach()
 if(JIT_GPU)
   find_package(CUDAToolkit 12.6 REQUIRED)
   add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/builtin.cubin"
-    COMMAND "${CUDAToolkit_NVCC_EXECUTABLE}" --cubin -arch=sm_89 --std=c++17 --fmad=false -allow-unsupported-compiler
+    COMMAND "${CUDAToolkit_NVCC_EXECUTABLE}" --cubin -arch=sm_89 --std=c++17 --fmad=false --ptxas-options=-v -allow-unsupported-compiler
       "${GENERATED}/builtin.cu" -o "${CMAKE_CURRENT_BINARY_DIR}/builtin.cubin"
     DEPENDS "${GENERATED}/builtin.cu" VERBATIM)
   add_custom_target(offline_reference ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/builtin.cubin")
+  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/lm_lto.fatbin"
+    COMMAND "${CUDAToolkit_NVCC_EXECUTABLE}" --fatbin -arch=lto_89 --std=c++17 --fmad=false -allow-unsupported-compiler
+      "${GENERATED}/lm_lto.cu" -o "${CMAKE_CURRENT_BINARY_DIR}/lm_lto.fatbin"
+    DEPENDS "${GENERATED}/lm_lto.cu" VERBATIM)
+  add_custom_target(offline_lto ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/lm_lto.fatbin")
 endif()
 enable_testing()
 if(NOT JIT_MODEL_FILES)

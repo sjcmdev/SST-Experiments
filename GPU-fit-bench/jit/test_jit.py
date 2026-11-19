@@ -10,8 +10,8 @@ import tempfile
 import time
 
 import numpy as np
-from model import ModelError, ROOT, generated_current, parse, source
-from runtime import CPU, CUDA, GPU, JitError, OPTIONS, cached_module, operation
+from model import ModelError, ROOT, generated_current, parse, source, split_source
+from runtime import CPU, CUDA, GPU, JitError, OPTIONS, cached_module, cache_identity, operation
 
 
 def relative(a, b):
@@ -49,6 +49,10 @@ def validation_tests(desc):
 
 def cpu_tests(models, build):
     validation_tests(models[0]); report = []
+    solver = split_source(models[0])[0]
+    for desc in models:
+        offline, online = split_source(desc)
+        assert offline == solver and 'variant_fit(' not in online
     rng = np.random.default_rng(761)
     for desc in models:
         cpu = CPU(desc, build); p = np.array([x['value'] for x in desc['parameters']])
@@ -96,8 +100,11 @@ def cpu_tests(models, build):
 def cache_tests(cuda, desc, cache):
     text = source(desc); module, _, first = cached_module(cuda, text, cache)
     cuda.cuModuleUnload(module)
+    hashed = cache_identity.cache_info()
     module, _, second = cached_module(cuda, text, cache); cuda.cuModuleUnload(module)
     assert second['hit'] and first['key'] == second['key']
+    assert cache_identity.cache_info().misses == hashed.misses
+    assert cache_identity.cache_info().hits == hashed.hits+1
     path = Path(cache)/(first['key']+'.cubin'); path.write_bytes(b'broken entry')
     module, _, repaired = cached_module(cuda, text, cache); cuda.cuModuleUnload(module)
     assert not repaired['hit']
@@ -113,8 +120,23 @@ def cache_tests(cuda, desc, cache):
     assert first['key'] != changed['key']
     module, _, changed_source = cached_module(cuda, text+'\n// different source\n', cache); cuda.cuModuleUnload(module)
     assert first['key'] != changed_source['key']
+    path.write_bytes(b'')
+    module, _, repaired = cached_module(cuda, text, cache); cuda.cuModuleUnload(module)
+    assert not repaired['hit']
+    module, functions, disk = cached_module(cuda, text, cache, resident=True)
+    again, repeated_functions, memory = cached_module(cuda, text, cache, resident=True)
+    assert disk['hit'] and not disk['resident'] and memory['resident']
+    assert again.value == module.value and functions is repeated_functions
+    first_gpu = GPU(cuda, desc, cache=cache); second_gpu = GPU(cuda, desc, cache=cache)
+    first_gpu.close()
+    assert second_gpu.timing['resident']
+    second_gpu.evaluate([.5], [p['value'] for p in desc['parameters']])
+    second_gpu.close()
+    cuda.clear_modules()
     assert not list(Path(cache).glob('*.tmp'))
-    return dict(corrupt_checksum_recompiled=True, corrupt_binary_recompiled=True, options_and_source_invalidate=True)
+    return dict(corrupt_checksum_recompiled=True, corrupt_binary_recompiled=True, options_and_source_invalidate=True,
+                empty_entry_recompiled=True, resident_module_reused=True, hash_memoized=True,
+                closing_one_borrower_keeps_module_valid=True)
 
 
 def gpu_tests(models, build, samples, full):
@@ -131,6 +153,11 @@ def gpu_tests(models, build, samples, full):
             fitted, ms = jit.fit(v, y[None, :]); cf = cpu.fit(v, y[None, :])
             error = relative(fitted['p'][0, :len(free)], p[free])
             assert fitted['status'][0] == 1 and error < 1e-6
+            lto = GPU(cuda, desc, options=OPTIONS+['-dlto'], lto=Path(build)/'lm_lto.fatbin')
+            li, lj = lto.evaluate(v,p); lf, _ = lto.fit(v,y[None,:])
+            assert li.tobytes() == gi.tobytes() and lj.tobytes() == gj.tobytes()
+            assert same_fit(lf,fitted,len(free))['bitwise']
+            lto.close()
             rows.append(dict(case=desc['id'], recovery_relative=error, status=int(fitted['status'][0]),
                              current_relative=relative(gi, y), jacobian_relative=relative(gj[:, free], jac[:, free]),
                              cpu_gpu=same_fit(fitted, cf, len(free))))
@@ -146,6 +173,8 @@ def gpu_tests(models, build, samples, full):
                     spec = desc['parameters'][k]
                     q[k] = np.clip(q[k]*(1+rng.uniform(-pct, pct)/100), spec['min'], spec['max'])
             i, j = jit.evaluate(v, q); ri, rj = reference.evaluate(v, q); ci, cj = cpu.evaluate(v, q)
+            assert i.tobytes() == ri.tobytes() == ci.tobytes()
+            assert j[:,free].tobytes() == rj[:,free].tobytes() == cj[:,free].tobytes()
             max_i = max(max_i, relative(i, ri)); max_j = max(max_j, relative(j[:, free], rj[:, free]))
             max_cpu_i = max(max_cpu_i, relative(i, ci)); max_cpu_j = max(max_cpu_j, relative(j[:, free], cj[:, free]))
         assert max(max_i, max_j, max_cpu_i, max_cpu_j) <= 1e-14, (desc['id'], max_i, max_j, max_cpu_i, max_cpu_j)
@@ -172,7 +201,16 @@ def gpu_tests(models, build, samples, full):
         print(json.dumps(row), flush=True)
         assert parity['parameters_relative'] <= 1e-10 and parity['status_mismatches'] == 0, row
         assert cpu_parity['parameters_relative'] <= 1e-10 and cpu_parity['status_mismatches'] == 0, row
+        assert parity['bitwise'] and cpu_parity['bitwise'], row
+        # Exercise the separately compiled device model through the same solver ABI.
+        lto = GPU(cuda, desc, options=OPTIONS+['-dlto'], lto=Path(build)/'lm_lto.fatbin')
+        li, lj = lto.evaluate(v, p); ri, rj = reference.evaluate(v, p)
+        assert li.tobytes() == ri.tobytes() and lj[:,free].tobytes() == rj[:,free].tobytes()
+        lf, _ = lto.fit(v, y[:min(64,samples)], seed, pct)
+        assert same_fit(lf,r[:len(lf)],len(free))['bitwise']
+        lto.close()
         reference.close(); jit.close()
+    cuda.clear_modules()
     return dict(device=cuda.device_name, arch='sm_89', driver_version=cuda.driver_version,
                 nvrtc_version=cuda.version, cache_tests=cache_report, cases=rows)
 

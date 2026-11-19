@@ -162,3 +162,122 @@ The default benchmark generates descriptions directly from all four captured
 seed and perturbation/noise are retained. GPU noise is the same splitmix64/
 Box–Muller path as LM. The offline cubin retains the built-in dynamic current;
 the JIT cubin uses the generated current. Both run `variant_fit(...,425)`.
+
+## gpu4b
+
+Date: 2026-11-19. Same RTX 4060/sm_89, CUDA/NVRTC 12.6, MSVC 19.44 and policy 425. All builds, CTest suites, NVRTC compilations, link operations and GPU measurements run under the shared `build-lock.sh`. Source preparation and analysis run outside it. No git commands were used; all entries in `inputs.sha256` were rechecked unchanged.
+
+### Compiler and code-generation screen
+
+T181 screen: five warm-process compilations per variant, median; three alternating JIT/built-in pairs, 4000 samples per implementation, median ratio. Every fit repetition compares the complete result bytes. Nominal currents and free Jacobian columns also compare bitwise. These 4000-sample ratios are a screen, not the 20000-sample gate. All variants disable FMA contraction and fast math; performance runs have line information off. Compiler timings exclude module loading and cache writes; the final latency measurements below include them.
+
+| Variant | NVRTC ms | Link ms | Total compilation ms | LM / built-in (4k) | LM registers | Spill stores / loads B |
+|---|---:|---:|---:|---:|---:|---:|
+| whole | 2918.81 | 0.00 | 2918.97 | 0.991211 | 94 | 0 / 0 |
+| minimal | 2653.83 | 0.00 | 2653.94 | 0.993011 | 94 | 0 / 0 |
+| default-device | 2695.86 | 0.00 | 2695.90 | 0.990977 | 94 | 0 / 0 |
+| c++11 | 2519.40 | 0.00 | 2519.43 | 0.992144 | 94 | 0 / 0 |
+| c++14 | 2643.34 | 0.00 | 2643.37 | 0.989915 | 94 | 0 / 0 |
+| c++20 | 2588.35 | 0.00 | 2588.40 | 0.991115 | 94 | 0 / 0 |
+| lto | 15.70 | 2636.46 | 2653.95 | 0.991734 | 94 | 0 / 0 |
+| reg64 | 2691.56 | 0.00 | 2691.58 | 0.991803 | 64 | 572 / 588 |
+| reg80 | 2526.15 | 0.00 | 2526.18 | 0.982394 | 80 | 136 / 188 |
+| guard-log | 2501.82 | 0.00 | 2501.85 | 0.990827 | 94 | 0 / 0 |
+| force-inline | 2690.98 | 0.00 | 2691.01 | 0.991151 | 94 | 0 / 0 |
+| runtime-temperature | 2602.04 | 0.00 | 2602.08 | 0.991922 | 94 | 0 / 0 |
+| noinline-current | 1034.83 | 0.00 | 1034.86 | 0.999560 | 95 | 0 / 0 |
+| noinline-math | 1846.88 | 0.00 | 1846.91 | 0.988749 | 96 | 0 / 0 |
+
+NVRTC already saw no active host headers in G4: its RTC preprocessor branch used CUDA builtins. Removing the inactive host branch reduced the text by 217 bytes. Minimal text, default-device, and C++11/14/17/20 produce identical executable `.text.*` sections (C++11/14 cubin metadata differs); their timing differences cannot be attributed to different generated kernels.
+
+`lm_lto.fatbin` is built once by NVCC with `--fatbin -arch=lto_89 --fmad=false`. It exports an unresolved model/Jacobian and coordinate predicates, so the same solver artifact serves all five descriptions. NVRTC compiles only the model and its small math/type dependencies using `-dlto`; nvJitLink 12.6 combines its LTO-IR with that fatbin using `-lto -fma=0`. This follows [NVIDIA's CUDA 12.6 device-LTO example](https://docs.nvidia.com/cuda/archive/12.6.0/nvjitlink/index.html#example-device-lto). The linked cubin has no separate `current`, `conductance` or `logarithmic` function symbol, confirming cross-unit inlining. Its LM register/stack counts and runtime match the whole-program path, but linker backend compilation still dominates latency: reducing NVRTC to 15.70 ms does not close the 2 s gate. This is an observed bottleneck, not proof of a physical lower bound.
+
+The selected change outlines the generated `current` with `__noinline__` in NVRTC only. CPU code keeps `inline`; the built-in kernel and shared arithmetic sources are unchanged. This prevents cloning the complete model/Jacobian into multiple LM objective call sites, cutting T181 compilation from 2918.97 to 1034.86 ms in this screen. LM uses 95 registers versus 94 before and 106 in the built-in kernel, with the same 2576 B stack and zero spill stores/loads. Limits of 64 and 80 registers introduce spills and do not close compilation latency.
+
+Raw screen, five compilation timings, three LM timing pairs, source hashes and ptxas diagnostics: [gpu4b-screen.json](gpu4b-screen.json). Original screen sources/cubins and disassemblies are retained locally in `build/gpu4b-*`.
+
+Outlining the model also reduces the measured T181 cubin from 401760 to 286304 bytes (28.7%). The mathematical expressions, their ordering, and the shared FP64 helper bodies are retained.
+
+### Full LM gate and bitwise validation
+
+Five alternating pairs at 20000 samples per case. The gate remains the ratio of the two medians. Every repetition compares all result bytes, including parameters, objective, status, iterations and stopping diagnostics. All 80000 distinct sample results pass bitwise (400000 selected/reference comparisons over the five repetitions). Nominal currents and free Jacobian columns also pass bitwise. Last-repetition arrays are retained in `build/gpu4b-noinline-current-*-20000.npz`.
+
+| Case | JIT ms | Built-in ms | JIT / built-in | Bitwise samples |
+|---|---:|---:|---:|---:|
+| HZB_T181_6p | 4717.72 | 4321.01 | 1.091810 | 20000 / 20000 |
+| HZB_T247_7p | 13308.66 | 13307.06 | 1.000120 | 20000 / 20000 |
+| HZB_T330_4p | 3306.80 | 3532.49 | 0.936110 | 20000 / 20000 |
+| synthetic_forward_4p | 327.78 | 341.95 | 0.958566 | 20000 / 20000 |
+
+In the same job, the original T181 whole-program source (same G4 source hash) measures 4649.11 / 4222.41 ms = **1.101054**, still outside 1.10. The selected outlined model measures **1.091810**, leaving only 0.82 percentage points of margin. Individual timings vary on this shared WDDM machine; the data establish a passing five-run gate, not a robust production speedup independent of scheduling variation. Raw pairs and attributes: [gpu4b-full-noinline-current.json](gpu4b-full-noinline-current.json).
+
+### Cache profile and population fix
+
+Hashing the source/options identity is memoized once per process; every disk load still validates its identity and complete binary checksum. Files are mapped with a private view and released after `cuModuleLoadData`; the hit timer includes unmapping. Repeated fits can borrow a module/function map owned by the CUDA runner, with source generation cached by description. `GPU.close()` releases the borrower; `CUDA.clear_modules()` unloads the resident modules after their users close. This experiment retains all entries until that call; G5 needs an explicit worker lifetime/eviction policy.
+
+Mapping alone does not solve G4's fresh-entry stall: the unprimed medians are 5.82--6.31 ms cold and 7.90--12.10 ms warm. Detailed filesystem-only analysis of five fresh files per variant isolates **5.765 ms in the first `open()`**, versus 0.032 ms in `stat`, 0.022 ms creating the mapping, and 0.135 ms touching the mapped bytes (medians of each component). A one-byte read by the writer reduces a later fresh process's first mapped-read total from 5.968 to 0.189 ms. Full-read and mapped-read priming give 0.174/0.199 ms; one byte is sufficient. These are filesystem measurements, not CUDA runs; the system component responsible for the stall was not identified. [Unprimed GPU profile](gpu4b-cache-unprimed.json), [filesystem analysis](gpu4b-io.json).
+
+The runtime now performs that one-byte read immediately after the atomic cache replacement. **Its full first-open cost is inside the measured cache miss**, rather than an untimed benchmark prewarm. The compiler gate still counts NVRTC, module loading, lookups, atomic write/fsync and this population step; the disk-hit gate is still the first load in a fresh process of a newly populated entry. No gate or timer boundary was relaxed. Final population medians add 6.20--14.90 ms cold and 6.25--10.91 ms warm.
+
+Five fresh-process misses/hits and five warm-process misses/hits per model; empty isolated cache directories, new source keys for each repetition, no forced OS page-cache flush, as in G4. Resident values are medians of 25 lookups; complete repeated GPU construction includes description validation and source identification. Source generation and CUDA initialization remain outside disk-hit/compiler timers, as in G4. The final default emits the same outlined device function used by the full matrix, with `JIT_CURRENT` selecting `__noinline__` only in NVRTC.
+
+| Model | Compile cold ms | Compile warm ms | Disk hit cold ms | Disk hit warm ms | Resident lookup ms | Complete resident request ms |
+|---|---:|---:|---:|---:|---:|---:|
+| HZB_T181_6p | 1089.77 | 1186.79 | 1.266 | 1.306 | 0.094 | 0.143 |
+| HZB_T247_7p | 1066.58 | 1163.65 | 1.281 | 1.131 | 0.058 | 0.148 |
+| HZB_T330_4p | 957.29 | 1065.33 | 1.154 | 1.317 | 0.101 | 0.130 |
+| synthetic_forward_4p | 969.01 | 990.53 | 1.186 | 1.095 | 0.057 | 0.140 |
+| user_second_diode | 923.79 | 1033.01 | 1.372 | 1.085 | 0.060 | 0.145 |
+
+Cold-hit phase medians span: identity/hash key 0.202--0.227 ms; file open/stat/map 0.060--0.068 ms; metadata/checksum validation 0.176--0.204 ms; module load 0.525--0.716 ms; all three function lookups 0.107--0.121 ms; unmap 0.044--0.052 ms. The measured driver/module work has no 5 ms floor.
+
+One-time CUDA/NVRTC DLL + driver/device + primary-context initialization is **57.807 ms median**, 54.459--64.316 ms across the 25 fresh hit processes; DLL binding/loading is 2.132 ms, driver/device initialization 12.120 ms, and primary-context retain/set-current 43.532 ms (component medians). Python startup/imports are outside that number. After module load, the first one-point evaluation (buffer allocation/upload, kernel, download and frees) is 0.579 ms median versus 0.443 ms for the second. The launch API itself is 0.033 versus 0.011 ms, and synchronization is 0.028 versus 0.026 ms. These startup costs are reported separately from the actual disk and resident cache-hit costs; none is silently charged to LM runtime or removed from a changed gate. Raw final data: [gpu4b-cache-final.json](gpu4b-cache-final.json).
+
+### Final gates, builds and G5 decision
+
+**All unchanged G4 gates PASS for the selected configuration.** The earlier G4
+NO-GO performance result is superseded by this gpu4b measurement for this machine.
+
+| Gate | Original requirement | gpu4b worst per-model median | Result |
+|---|---|---:|---|
+| Compile, cold and warm | < 2000 ms | 1186.79 ms, including population priming | PASS |
+| Disk hit, cold and warm | < 5 ms | 1.373 ms, including hashing/validation/load/lookups/unmap | PASS |
+| LM, each captured case | <= 1.10 x built-in | 1.091810 x, T181 | PASS |
+| LM correctness | bitwise against built-in 425 | 80000 / 80000 distinct results | PASS |
+
+Final builds completed in **`GPU-fit-bench/jit/build`** and
+**`GPU-fit-bench/jit/build/cpu-only`**. Final main CTest: **2/2 PASS**, 19.53 s;
+CPU-only CTest: **1/1 PASS**, 0.30 s. They ran after the final source/cache changes.
+Tests include exact CPU/JIT/built-in current/free-Jacobian bytes at nominal and
+perturbed points, complete LM result bytes, LTO model evaluation/fit parity,
+custom-model recovery, corrupt/empty entry repair, options/source invalidation,
+hash memoization and shared-module borrower lifetime. Final checks revalidated
+all original input hashes, and reloaded the four stored 20k NPZ pairs: each pair
+has identical complete result bytes. Raw [GPU tests](gpu4b-tests.json),
+[CPU-only tests](gpu4b-cpu-tests.json), and [gates/provenance](gpu4b-gates.json).
+
+**G5: GO for a scoped BatchFit prototype using the outlined whole-program JIT,
+primed verified disk cache and resident modules.** Keep the static policy-425
+path and CPU execution. Put BatchFit behind the existing Core command -> job ->
+embedded nanobind route, exposing headless JSON-compatible requests/results with
+units, stable IDs and typed errors. Keep LTO as an experimental comparison:
+its 2.64 s link backend does not satisfy the compile gate despite 16 ms NVRTC.
+Before production, define context/worker ownership and cache eviction, and check
+T181 performance stability on an isolated machine: its measured margin is only
+0.82 percentage points on this shared WDDM system. No product/Core/nanobind/UI
+integration or validation on another GPU/toolchain was performed here.
+
+Reproduce from SST-Experiments; each whole command and its compiler/test/GPU
+children inherit the global lock. Filesystem-only profiling and report/data
+analysis run without it.
+
+```powershell
+bash D:/SJCM/01_SemiconductorStudio/tools/agents/build-lock.sh cmd.exe //c D:/SJCM/01_SemiconductorStudio/SST-Experiments/GPU-fit-bench/jit/gpu4b_validate.cmd
+bash D:/SJCM/01_SemiconductorStudio/tools/agents/build-lock.sh python GPU-fit-bench/jit/gpu4b.py full --variant final --samples 20000 --fit-reps 5
+```
+
+The first command builds both configurations, runs both complete CTest suites,
+and measures all 14 compiler/code-layout variants. The second repeats the full
+selected 20k matrix, a T181 whole-program control, and the five-process cold/warm
+latency protocol including the custom model. To rerun only the final latency
+protocol, use the same locked Python command with `cache --variant final`.

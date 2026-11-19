@@ -2,18 +2,20 @@
 
 NVRTC/module lifecycle is a Python adaptation of GPU-integration's KernelManager:
 create, compile, collect log, get binary, destroy program, load module, get functions.
-G4 substitutes real-architecture cubin for PTX and adds an atomic disk cache.
+G4b adds model-only LTO, a mapped atomic disk cache and context-owned modules.
 """
 import ctypes as C
 import hashlib
+from functools import cache as memoize
 import json
+import mmap
 import os
 from pathlib import Path
 import tempfile
 import time
 
 import numpy as np
-from model import ModelError, ROOT, parse, source
+from model import ModelError, ROOT, parse, source, split_source
 
 
 class JitError(RuntimeError):
@@ -106,6 +108,10 @@ def bind(dll, name, args):
 
 class CUDA:
     def __init__(self):
+        begin = time.perf_counter()
+        # shortcut: retain experiment modules until clear_modules(); add eviction for G5 workers.
+        self.modules = {}
+        self.sources = {}
         self.driver = C.WinDLL('nvcuda.dll')
         cuda = Path(os.environ.get('CUDA_PATH', 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.6'))
         self.search = os.add_dll_directory(str(cuda/'bin'))
@@ -118,6 +124,7 @@ class CUDA:
             'cuDevicePrimaryCtxRetain': [C.POINTER(P), I], 'cuCtxSetCurrent': [P],
             'cuCtxSynchronize': [], 'cuModuleLoadData': [C.POINTER(P), P],
             'cuModuleGetFunction': [C.POINTER(P), P, C.c_char_p], 'cuModuleUnload': [P],
+            'cuFuncGetAttribute': [C.POINTER(I), I, P],
             'cuMemAlloc_v2': [C.POINTER(U), S], 'cuMemFree_v2': [U],
             'cuMemcpyHtoD_v2': [U, P, S], 'cuMemcpyDtoH_v2': [P, U, S],
             'cuLaunchKernel': [P, C.c_uint, C.c_uint, C.c_uint, C.c_uint, C.c_uint, C.c_uint, C.c_uint, P, C.POINTER(P), P],
@@ -128,24 +135,34 @@ class CUDA:
                     'nvrtcCompileProgram': [P, I, C.POINTER(C.c_char_p)],
                     'nvrtcGetProgramLogSize': [P, C.POINTER(S)], 'nvrtcGetProgramLog': [P, P],
                     'nvrtcGetCUBINSize': [P, C.POINTER(S)], 'nvrtcGetCUBIN': [P, P],
+                    'nvrtcGetLTOIRSize': [P, C.POINTER(S)], 'nvrtcGetLTOIR': [P, P],
                     'nvrtcDestroyProgram': [C.POINTER(P)]}
         for name, args in rtc_sigs.items(): setattr(self, name, bind(self.rtc, name, args))
+        dlls_loaded = time.perf_counter()
         self.check(self.cuInit(0)); dev = I(); self.check(self.cuDeviceGet(C.byref(dev), 0))
         name = C.create_string_buffer(128); self.check(self.cuDeviceGetName(name, len(name), dev))
         self.device_name = name.value.decode()
         driver = I(); self.check(self.cuDriverGetVersion(C.byref(driver))); self.driver_version = driver.value
         major, minor = I(), I(); self.check(self.cuDeviceComputeCapability(C.byref(major), C.byref(minor), dev))
         if (major.value, minor.value) != (8, 9): raise JitError('unsupported_arch', 'this experiment targets sm_89')
+        context_begin = time.perf_counter()
         ctx = P(); self.check(self.cuDevicePrimaryCtxRetain(C.byref(ctx), dev)); self.check(self.cuCtxSetCurrent(ctx))
+        context_ready = time.perf_counter()
         self.context = ctx
         self.check(self.nvrtcVersion(C.byref(major), C.byref(minor)), 'nvrtc_error')
         self.version = [major.value, minor.value]
+        self.init_ms = (time.perf_counter()-begin)*1000
+        self.init_phases = dict(dll_ms=(dlls_loaded-begin)*1000,
+            driver_device_ms=(context_begin-dlls_loaded)*1000, context_ms=(context_ready-context_begin)*1000)
+        self.linker = None
+        self.cuda_path = cuda
 
     @staticmethod
     def check(result, code='cuda_error'):
         if result: raise JitError(code, f'{code}: {result}')
 
     def compile(self, text, options):
+        begin = time.perf_counter()
         program = C.c_void_p()
         self.check(self.nvrtcCreateProgram(C.byref(program), text.encode(), b'current.cu', 0, None, None), 'nvrtc_error')
         try:
@@ -154,16 +171,58 @@ class CUDA:
             size = C.c_size_t(); self.check(self.nvrtcGetProgramLogSize(program, C.byref(size)), 'nvrtc_error')
             log = C.create_string_buffer(size.value)
             self.check(self.nvrtcGetProgramLog(program, log), 'nvrtc_error')
+            self.compile_log = log.value.decode(errors='replace')
             if result: raise JitError('compile_error', log.value.decode(errors='replace'))
-            self.check(self.nvrtcGetCUBINSize(program, C.byref(size)), 'nvrtc_error')
+            kind = 'LTOIR' if '-dlto' in options else 'CUBIN'
+            self.check(getattr(self, 'nvrtcGet'+kind+'Size')(program, C.byref(size)), 'nvrtc_error')
             blob = C.create_string_buffer(size.value)
-            self.check(self.nvrtcGetCUBIN(program, blob), 'nvrtc_error')
+            self.check(getattr(self, 'nvrtcGet'+kind)(program, blob), 'nvrtc_error')
+            self.last_compile = dict(nvrtc_ms=(time.perf_counter()-begin)*1000, link_ms=0.)
             return blob.raw
         finally:
             self.nvrtcDestroyProgram(C.byref(program))
 
+    def link(self, model_ir, solver):
+        begin = time.perf_counter()
+        if self.linker is None:
+            self.linker = C.WinDLL(str(self.cuda_path/'bin/nvJitLink_120_0.dll'))
+            P, S = C.c_void_p, C.c_size_t
+            signatures = {'Create': [C.POINTER(P), C.c_uint, C.POINTER(C.c_char_p)],
+                'Destroy': [C.POINTER(P)], 'AddData': [P, C.c_int, P, S, C.c_char_p],
+                'Complete': [P], 'GetLinkedCubinSize': [P, C.POINTER(S)], 'GetLinkedCubin': [P, P],
+                'GetErrorLogSize': [P, C.POINTER(S)], 'GetErrorLog': [P, P],
+                'GetInfoLogSize': [P, C.POINTER(S)], 'GetInfoLog': [P, P]}
+            for name, args in signatures.items():
+                setattr(self, 'link'+name, bind(self.linker, '__nvJitLink'+name+'_12_6', args))
+        handle = C.c_void_p()
+        options = (C.c_char_p*4)(b'-arch=sm_89', b'-lto', b'-fma=0', b'-verbose')
+        self.check(self.linkCreate(C.byref(handle), len(options), options), 'link_error')
+        try:
+            for blob, kind, name in ((model_ir, 3, b'model'), (solver, 4, b'lm425')):
+                self.check(self.linkAddData(handle, kind, blob, len(blob), name), 'link_error')
+            result = self.linkComplete(handle)
+            if result:
+                size = C.c_size_t(); self.linkGetErrorLogSize(handle, C.byref(size))
+                log = C.create_string_buffer(size.value); self.linkGetErrorLog(handle, log)
+                raise JitError('link_error', log.value.decode(errors='replace'))
+            size = C.c_size_t(); self.check(self.linkGetLinkedCubinSize(handle, C.byref(size)), 'link_error')
+            blob = C.create_string_buffer(size.value)
+            self.check(self.linkGetLinkedCubin(handle, blob), 'link_error')
+            self.check(self.linkGetInfoLogSize(handle, C.byref(size)), 'link_error')
+            log = C.create_string_buffer(size.value)
+            self.check(self.linkGetInfoLog(handle, log), 'link_error')
+            self.link_log = log.value.decode(errors='replace')
+            self.last_compile['link_ms'] = (time.perf_counter()-begin)*1000
+            return blob.raw
+        finally:
+            self.linkDestroy(C.byref(handle))
+
+    def clear_modules(self):
+        for module, _ in self.modules.values(): self.check(self.cuModuleUnload(module))
+        self.modules.clear()
+
     def load(self, blob):
-        module = C.c_void_p(); data = C.c_char_p(blob)
+        module = C.c_void_p(); data = C.c_char_p(blob) if isinstance(blob, bytes) else blob
         begin = time.perf_counter()
         self.check(self.cuModuleLoadData(C.byref(module), C.cast(data, C.c_void_p)))
         loaded = time.perf_counter()
@@ -181,8 +240,12 @@ class CUDA:
 
     def launch(self, fn, count, args):
         ptrs = (C.c_void_p*len(args))(*(C.addressof(a) for a in args))
+        begin = time.perf_counter()
         self.check(self.cuLaunchKernel(fn, (count+127)//128, 1, 1, 128, 1, 1, 0, None, ptrs, None))
+        launched = time.perf_counter()
         self.check(self.cuCtxSynchronize())
+        self.last_launch = dict(launch_api_ms=(launched-begin)*1000,
+                                synchronize_ms=(time.perf_counter()-launched)*1000)
 
 
 OPTIONS = ['--gpu-architecture=sm_89', '--std=c++17', '--fmad=false']
@@ -191,30 +254,63 @@ OPTIONS = ['--gpu-architecture=sm_89', '--std=c++17', '--fmad=false']
 def digest(data): return hashlib.sha256(data).hexdigest()
 
 
-def cached_module(cuda, text, cache=ROOT/'cache', options=OPTIONS):
-    begin = time.perf_counter()
-    identity = dict(arch='sm_89', nvrtc_version=cuda.version, source_sha256=digest(text.encode()),
+@memoize
+def cache_identity(text, options, version, solver):
+    identity = dict(arch='sm_89', nvrtc_version=list(version), source_sha256=digest(text.encode()),
                     options_sha256=digest(json.dumps(options).encode()))
-    key = digest(json.dumps(identity, sort_keys=True).encode()); path = Path(cache)/(key+'.cubin')
+    if solver is not None:
+        identity.update(solver_sha256=digest(solver), linker='12.6-lto-fma=0')
+    return identity, digest(json.dumps(identity, sort_keys=True).encode())
+
+
+@memoize
+def solver_binary(path): return Path(path).read_bytes()
+
+
+def cached_module(cuda, text, cache=ROOT/'cache', options=OPTIONS, lto=None, resident=False):
+    begin = time.perf_counter()
+    solver = solver_binary(str(Path(lto).resolve())) if lto else None
+    identity, key = cache_identity(text, tuple(options), tuple(cuda.version), solver)
+    path = Path(cache)/(key+'.cubin')
+    memory_key = (str(path.resolve()), key)
+    if resident and memory_key in cuda.modules:
+        module, functions = cuda.modules[memory_key]
+        elapsed = (time.perf_counter()-begin)*1000
+        return module, functions, dict(hit=True, resident=True, key=key, elapsed_ms=elapsed,
+            cache_key_ms=elapsed, cache_read_ms=0., cache_validate_ms=0.,
+            module_load_ms=0., function_lookup_ms=0., cache_unmap_ms=0.)
     identified = time.perf_counter()
     try:
-        entry = path.read_bytes()
+        with path.open('rb') as file:
+            entry = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_COPY) if path.stat().st_size else None
     except FileNotFoundError:
         entry = None
     if entry is not None:
         try:
             read = time.perf_counter()
-            header, blob = entry.split(b'\n', 1)
-            meta = json.loads(header)
-            if meta['identity'] != identity or meta['sha256'] != digest(blob): raise ValueError('checksum/identity')
+            offset = entry.find(b'\n')+1
+            if not offset: raise ValueError('missing header')
+            meta = json.loads(entry[:offset-1])
+            view = memoryview(entry)[offset:]
+            try: checksum = digest(view)
+            finally: view.release()
+            if meta['identity'] != identity or meta['sha256'] != checksum: raise ValueError('checksum/identity')
             validated = time.perf_counter()
-            module, functions = cuda.load(blob)
-            return module, functions, dict(hit=True, key=key, elapsed_ms=(time.perf_counter()-begin)*1000,
+            pointer = C.c_void_p(C.addressof(C.c_char.from_buffer(entry, offset)))
+            module, functions = cuda.load(pointer)
+            if resident: cuda.modules[memory_key] = (module, functions)
+            closing = time.perf_counter(); entry.close(); entry = None
+            unmap_ms = (time.perf_counter()-closing)*1000
+            return module, functions, dict(hit=True, resident=False, key=key, elapsed_ms=(time.perf_counter()-begin)*1000,
                 cache_key_ms=(identified-begin)*1000, cache_read_ms=(read-identified)*1000,
-                cache_validate_ms=(validated-read)*1000, **cuda.last_load)
+                cache_validate_ms=(validated-read)*1000, cache_unmap_ms=unmap_ms, **cuda.last_load)
         except (ValueError, KeyError, TypeError, JitError):
+            entry.close(); entry = None
             path.unlink(missing_ok=True)
+        finally:
+            if entry is not None: entry.close()
     blob = cuda.compile(text, options)
+    if solver is not None: blob = cuda.link(blob, solver)
     module, functions = cuda.load(blob)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -224,12 +320,18 @@ def cached_module(cuda, text, cache=ROOT/'cache', options=OPTIONS):
             with os.fdopen(fd, 'wb') as out:
                 out.write(header+blob); out.flush(); os.fsync(out.fileno())
             os.replace(temporary, path)
+            # First-open latency on Windows belongs to cache population, not the next fit.
+            priming = time.perf_counter()
+            with path.open('rb') as entry: entry.read(1)
+            prime_ms = (time.perf_counter()-priming)*1000
         finally:
             Path(temporary).unlink(missing_ok=True)
     except Exception:
         cuda.cuModuleUnload(module)
         raise
-    return module, functions, dict(hit=False, key=key, elapsed_ms=(time.perf_counter()-begin)*1000, **cuda.last_load)
+    if resident: cuda.modules[memory_key] = (module, functions)
+    return module, functions, dict(hit=False, resident=False, key=key, elapsed_ms=(time.perf_counter()-begin)*1000,
+                                   cache_prime_ms=prime_ms, **cuda.last_load, **cuda.last_compile)
 
 
 class Buffer:
@@ -249,16 +351,24 @@ class Buffer:
 
 
 class GPU:
-    def __init__(self, cuda, desc, binary=None, cache=ROOT/'cache', options=OPTIONS):
+    def __init__(self, cuda, desc, binary=None, cache=ROOT/'cache', options=OPTIONS, lto=None):
+        begin = time.perf_counter()
         self.cuda, self.desc, self.layout = cuda, desc, layout(desc)
+        self.resident = binary is None
         if binary is None:
-            self.module, self.functions, self.timing = cached_module(cuda, source(desc), cache, options)
+            source_key = (json.dumps(desc, sort_keys=True), bool(lto))
+            if source_key not in cuda.sources:
+                cuda.sources[source_key] = split_source(desc)[1] if lto else source(desc)
+            text = cuda.sources[source_key]
+            self.module, self.functions, self.timing = cached_module(cuda, text, cache, options, lto, resident=True)
+            self.timing['request_ms'] = (time.perf_counter()-begin)*1000
         else:
             self.module, self.functions = cuda.load(Path(binary).read_bytes())
             self.timing = None
 
     def close(self):
-        if self.module: self.cuda.cuModuleUnload(self.module); self.module = None
+        if self.module and not self.resident: self.cuda.cuModuleUnload(self.module)
+        self.module = None
 
     def evaluate(self, voltages_V, parameters):
         v, p = inputs(self.desc, voltages_V, parameters)
