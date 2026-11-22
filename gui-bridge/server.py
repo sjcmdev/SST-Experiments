@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from PIL import ImageGrab
 from datetime import datetime, timezone
 
 
@@ -87,7 +88,7 @@ mcp = FastMCP("gui-bridge")
 APPS = {
     "scaps": Path(r"D:\Aplications\SCAPS\install\scaps3312.exe"),
     "propho": Path(r"D:\STUDIA\Semiconductor-Studio\ProPho\propho_1v1.exe"),
-    "origin": Path(r"D:\Aplications\Origin\App\Origin95_64.exe"),
+    "origin": Path(r"D:\Aplications\Origin\2024\install\Origin64.exe"),
     # Our apps: matched by executable name, so any build (main, worktree, %TEMP% build) is found.
     "scapslab": Path(r"D:/SJCM/01_SemiconductorStudio/SST-Prototypes/build/bin/Release-windows-x86_64/ScapsLab/ScapsLab.exe"),
     "caplab": Path(r"D:/SJCM/01_SemiconductorStudio/wt-cl/integ/SST-Prototypes/build/bin/Release-windows-x86_64/CapLab/CapLab.exe"),
@@ -163,9 +164,14 @@ def find_window(title):
 
 
 def capture(win):
-    """PrintWindow at native scale, cropped to the client area before OCR."""
+    """Client area at native scale. Foreground window: screen grab, so menus/popups/tooltips (separate
+    layered windows) are visible as a human sees them. Background window: PrintWindow (works when covered)."""
     if win.is_minimized():
         raise ToolError("Restore the minimized window before capturing it")
+    if win32gui.GetAncestor(win32gui.GetForegroundWindow(), 3) == win32gui.GetAncestor(win.handle, 3):
+        cx, cy = win32gui.ClientToScreen(win.handle, (0, 0))
+        _, _, cw, ch = win32gui.GetClientRect(win.handle)
+        return ImageGrab.grab(bbox=(cx, cy, cx + cw, cy + ch), include_layered_windows=True, all_screens=True)
     left, top, right, bottom = win32gui.GetWindowRect(win.handle)
     width, height = right - left, bottom - top
     hdc = win32gui.GetWindowDC(win.handle)
@@ -331,17 +337,39 @@ async def click(title: str, text: str | None = None, x: int | None = None, y: in
     return f"{x},{y} {'real mouse' if real_mouse else 'messages sent; verify with read'}"
 
 
+def focus(title):
+    """Bring the window to the foreground before real keyboard input; refuse if Windows denies it
+    (keys would otherwise land in whatever window the owner/agent terminal has focused)."""
+    if title is None:
+        return
+    win = find_window(title)
+    root = win32gui.GetAncestor(win.handle, 2)
+    if win32gui.GetAncestor(win32gui.GetForegroundWindow(), 2) == root:
+        return
+    try:
+        win.set_focus()
+    except Exception:
+        pass
+    for _ in range(10):
+        if win32gui.GetAncestor(win32gui.GetForegroundWindow(), 2) == root:
+            return
+        time.sleep(0.05)
+    raise ToolError(f"Could not focus {title!r}; click it with real_mouse=True first")
+
+
 @mcp.tool()
-async def type_text(text: str) -> str:
-    """Type literal Unicode into the currently focused control (uses real keyboard input)."""
+async def type_text(text: str, title: str | None = None) -> str:
+    """Type literal Unicode with real keyboard input; pass title to focus that window first (else: whatever has focus)."""
+    focus(title)
     escaped = "".join("{" + char + "}" if char in "+^%~{}()" else char for char in text)
     keyboard.send_keys(escaped, with_spaces=True, with_tabs=True, with_newlines=True)
     return "Text sent to focused control"
 
 
 @mcp.tool()
-async def key(keys: str) -> str:
-    """Send pywinauto key syntax to focused control, e.g. ^a, {ENTER}, %{F4}."""
+async def key(keys: str, title: str | None = None) -> str:
+    """Send pywinauto key syntax, e.g. ^a, {ENTER}, %{F4}; pass title to focus that window first (else: whatever has focus)."""
+    focus(title)
     keyboard.send_keys(keys)
     return "Keys sent to focused control"
 
