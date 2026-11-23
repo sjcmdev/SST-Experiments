@@ -395,6 +395,16 @@ async def desktop_active() -> str:
     When locked: read/screenshot/run_script still work, click/type/key do not."""
     fg = win32gui.GetForegroundWindow()
     locked = fg and win32gui.GetClassName(fg) == "Windows.UI.Core.CoreWindow" and "LockApp" in _process_name(fg)
+    # Locked workstation: the input desktop is Winlogon (LogonUI), the foreground window can be 0 and screen grabs fail.
+    try:
+        hdesk = ctypes.windll.user32.OpenInputDesktop(0, False, 0x0100)  # DESKTOP_SWITCHDESKTOP
+        if not hdesk:
+            locked = True
+        else:
+            locked = locked or not ctypes.windll.user32.SwitchDesktop(hdesk)
+            ctypes.windll.user32.CloseDesktop(hdesk)
+    except OSError:
+        pass
     return "locked" if locked else "active"
 
 
