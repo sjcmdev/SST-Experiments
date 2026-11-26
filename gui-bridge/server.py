@@ -542,5 +542,39 @@ async def screenshot(title: str, reason: str) -> str:
     return str(path)
 
 
+@mcp.tool()
+async def drag(title: str, x0: int, y0: int, x1: int, y1: int, steps: int = 8, pause_s: float = 0.4,
+               shots: bool = False, reason: str = "") -> list[str]:
+    """Real-mouse held drag in client coords: press at x0,y0, move in `steps` equal steps (pausing pause_s
+    after each, so live UI can update), release at x1,y1. shots=True saves a screenshot after every step
+    and after release (counts against the budget; needs reason). Returns saved paths."""
+    win = find_window(title)
+    _, _, width, height = win32gui.GetClientRect(win.handle)
+    for x, y in ((x0, y0), (x1, y1)):
+        if not (0 <= x < width and 0 <= y < height):
+            raise ToolError("Drag point is outside the client area")
+    if shots and _shot_count + steps + 1 > _shot_budget:
+        raise ToolError(f"Not enough screenshot budget for {steps + 1} shots")
+    sx, sy = win32gui.ClientToScreen(win.handle, (x0, y0))
+    hit = win32gui.WindowFromPoint((sx, sy))
+    if win32process.GetWindowThreadProcessId(hit)[1] != win.process_id():
+        raise ToolError(f"Drag blocked: start point covered by '{win32gui.GetClassName(hit)}'. Report it; do not retry blindly.")
+    paths = []
+    try:
+        mouse.press(coords=(sx, sy))
+        for i in range(1, steps + 1):
+            px, py = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+            mouse.move(coords=win32gui.ClientToScreen(win.handle, (int(px), int(py))))
+            await asyncio.sleep(pause_s)
+            if shots:
+                paths.append(await screenshot(title, f"{reason} drag step {i}/{steps}"))
+    finally:
+        mouse.release(coords=win32gui.ClientToScreen(win.handle, (x1, y1)))
+    if shots:
+        await asyncio.sleep(pause_s)
+        paths.append(await screenshot(title, f"{reason} after release"))
+    return paths
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
