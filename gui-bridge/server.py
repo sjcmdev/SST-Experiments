@@ -547,7 +547,7 @@ async def screenshot(title: str, reason: str) -> str:
 
 @mcp.tool()
 async def drag(title: str, x0: int, y0: int, x1: int, y1: int, steps: int = 8, pause_s: float = 0.4,
-               shots: bool = False, reason: str = "") -> list[str]:
+               shots: bool = False, reason: str = "", button: str = "left") -> list[str]:
     """Real-mouse held drag in client coords: press at x0,y0, move in `steps` equal steps (pausing pause_s
     after each, so live UI can update), release at x1,y1. shots=True saves a screenshot after every step
     and after release (counts against the budget; needs reason). Returns saved paths."""
@@ -564,7 +564,7 @@ async def drag(title: str, x0: int, y0: int, x1: int, y1: int, steps: int = 8, p
         raise ToolError(f"Drag blocked: start point covered by '{win32gui.GetClassName(hit)}'. Report it; do not retry blindly.")
     paths = []
     try:
-        mouse.press(coords=(sx, sy))
+        mouse.press(button=button, coords=(sx, sy))
         for i in range(1, steps + 1):
             px, py = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
             mouse.move(coords=win32gui.ClientToScreen(win.handle, (int(px), int(py))))
@@ -572,11 +572,26 @@ async def drag(title: str, x0: int, y0: int, x1: int, y1: int, steps: int = 8, p
             if shots:
                 paths.append(await screenshot(title, f"{reason} drag step {i}/{steps}"))
     finally:
-        mouse.release(coords=win32gui.ClientToScreen(win.handle, (x1, y1)))
+        mouse.release(button=button, coords=win32gui.ClientToScreen(win.handle, (x1, y1)))
     if shots:
         await asyncio.sleep(pause_s)
         paths.append(await screenshot(title, f"{reason} after release"))
     return paths
+
+
+@mcp.tool()
+async def wheel(title: str, x: int, y: int, clicks: int = 1, pause_s: float = 0.3) -> str:
+    """Real mouse wheel at client x,y (positive = up/zoom in for most plots), one notch per click with pause_s between."""
+    win = find_window(title)
+    sx, sy = win32gui.ClientToScreen(win.handle, (x, y))
+    hit = win32gui.WindowFromPoint((sx, sy))
+    if win32process.GetWindowThreadProcessId(hit)[1] != win.process_id():
+        raise ToolError(f"Wheel blocked: point covered by '{win32gui.GetClassName(hit)}'. Report it; do not retry blindly.")
+    mouse.move(coords=(sx, sy))
+    for _ in range(abs(clicks)):
+        mouse.scroll(coords=(sx, sy), wheel_dist=1 if clicks > 0 else -1)
+        await asyncio.sleep(pause_s)
+    return f"wheel {clicks} at {x},{y}"
 
 
 if __name__ == "__main__":
