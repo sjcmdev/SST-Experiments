@@ -461,7 +461,12 @@ async def launch(app: str) -> str:
     exe = app_path(app)
     title = {"scaps": "SCAPS 3.3.12 Action Panel", "propho": "(?i)Propho", "origin": "(?i)Origin"}.get(app, "(?i)" + app)
     if not app_windows(app):
-        subprocess.Popen([str(exe)], cwd=exe.parent, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Our apps write user settings to %LOCALAPPDATA% unless SST_PORTABLE_ROOT is set; agent runs must never
+        # touch the owner's preferences or leave Lock layout on (2026-11-26). The job env may set its own root.
+        env = dict(os.environ)
+        if app in BY_NAME:
+            env.setdefault("SST_PORTABLE_ROOT", str(ROOT / "portable"))
+        subprocess.Popen([str(exe)], cwd=exe.parent, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(150):
         found = app_windows(app)
         if any(re.search(title, w.window_text()) for w in found):
