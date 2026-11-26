@@ -93,8 +93,14 @@ APPS = {
     "scapslab": Path(r"D:/SJCM/01_SemiconductorStudio/SST-Prototypes/build/bin/Release-windows-x86_64/ScapsLab/ScapsLab.exe"),
     "caplab": Path(r"D:/SJCM/01_SemiconductorStudio/wt-cl/integ/SST-Prototypes/build/bin/Release-windows-x86_64/CapLab/CapLab.exe"),
     "jfm": Path(r"D:/SJCM/01_SemiconductorStudio/SST-Prototypes/build/bin/Release-windows-x86_64/JFM/JFM.exe"),
+    "plotlab": Path(r"D:/SJCM/01_SemiconductorStudio/wt-cl/integ/SST-Prototypes/build/bin/Release-windows-x86_64/PlotLab/PlotLab.exe"),
+    "sunsvoclab": Path(r"D:/SJCM/01_SemiconductorStudio/wt-cl/svoc1/SST-Prototypes/build/bin/Release-windows-x86_64/SunsVocLab/SunsVocLab.exe"),
 }
-BY_NAME = {"scapslab", "caplab", "jfm"}
+BY_NAME = {"scapslab", "caplab", "jfm", "plotlab", "sunsvoclab"}
+# Per-job override, e.g. GUI_BRIDGE_APP_PLOTLAB=<worktree>/.../PlotLab.exe (set via codex -c mcp_servers.gui.env).
+for _app in APPS:
+    if os.environ.get(f"GUI_BRIDGE_APP_{_app.upper()}"):
+        APPS[_app] = Path(os.environ[f"GUI_BRIDGE_APP_{_app.upper()}"])
 ROOT = Path(__file__).resolve().parent
 _last_reads = {}
 _shot_count = 0
@@ -456,6 +462,10 @@ async def launch(app: str) -> str:
     for _ in range(150):
         found = app_windows(app)
         if any(re.search(title, w.window_text()) for w in found):
+            # Owner 2026-11-24: agents work on the primary (wide) monitor; the second one is for Claude sessions.
+            for w in found:
+                if int(win32api.MonitorFromWindow(w.handle, 2)) != int(win32api.MonitorFromPoint((0, 0), 1)):
+                    win32gui.SetWindowPos(w.handle, 0, 40, 40, 0, 0, win32con.SWP_NOSIZE | win32con.SWP_NOZORDER)
             return await wait(title, 0)
         if any(w.window_text() == "Unhandled exception in script" for w in found):
             raise ToolError("App failed to start: Unhandled exception in script (read this dialog)")
