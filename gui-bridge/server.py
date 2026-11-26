@@ -85,6 +85,9 @@ except ModuleNotFoundError as exc:
     from mcp.server.mcpserver.exceptions import ToolError
 
 mcp = FastMCP("gui-bridge")
+# Idle display dimming puts a Shell_SystemDim overlay over the desktop and swallows clicks (2026-11-26):
+# keep the display awake while a GUI agent session is running (released automatically when the process exits).
+ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000002 | 0x00000001)  # ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED
 APPS = {
     "scaps": Path(r"D:\Aplications\SCAPS\install\scaps3312.exe"),
     "propho": Path(r"D:\STUDIA\Semiconductor-Studio\ProPho\propho_1v1.exe"),
