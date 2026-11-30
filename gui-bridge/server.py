@@ -277,11 +277,14 @@ async def read(title: str, region: tuple[int, int, int, int] | None = None, diff
 
 @mcp.tool()
 async def click(title: str, text: str | None = None, x: int | None = None, y: int | None = None,
-                nth: int = 0, offset: tuple[int, int] = (0, 0), real_mouse: bool = False) -> str:
+                nth: int = 0, offset: tuple[int, int] = (0, 0), real_mouse: bool = False,
+                button: str = "left") -> str:
     """Click OCR phrase or client x,y. Default sends messages; real_mouse=True moves the mouse.
 
     Delivery does not prove a UI change: use read to verify and explicitly retry with real_mouse.
     """
+    if button not in ("left", "right", "middle"):
+        raise ToolError("button must be left, right or middle")
     win = find_window(title)
     if text is not None:
         if x is not None or y is not None:
@@ -329,7 +332,7 @@ async def click(title: str, text: str | None = None, x: int | None = None, y: in
         # click_input() calls SetForegroundWindow, which Windows denies to background processes;
         # a raw click at screen coords activates the window itself.
         try:
-            mouse.click(coords=win32gui.ClientToScreen(win.handle, (x, y)))
+            mouse.click(button=button, coords=win32gui.ClientToScreen(win.handle, (x, y)))
         except (RuntimeError, pywintypes.error) as exc:
             raise ToolError(str(exc)) from exc
     else:
@@ -342,7 +345,7 @@ async def click(title: str, text: str | None = None, x: int | None = None, y: in
             screen = win32gui.ClientToScreen(target.handle, point)
             target = Desktop(backend="win32").window(handle=child).wrapper_object()
             point = win32gui.ScreenToClient(child, screen)
-        target.click(coords=point)
+        target.click(button=button, coords=point)
     return f"{x},{y} {'real mouse' if real_mouse else 'messages sent; verify with read'}"
 
 

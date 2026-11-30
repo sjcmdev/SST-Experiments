@@ -29,3 +29,9 @@ def test_fuzzy():
                                    ("yes", ["yes"], 1), ("yes", ["yes"], -1)]:
         with pytest.raises(ValueError):
             fuzzy_match(query, candidates, nth)
+
+def test_click_button_validation():
+    import asyncio
+    from server import click
+    with pytest.raises(Exception, match='button must be'):
+        asyncio.run(click('unused', x=1, y=1, button='invalid'))
