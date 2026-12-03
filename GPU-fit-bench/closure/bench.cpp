@@ -39,5 +39,5 @@ extern "C" __declspec(dllexport) int closure_model(int model,int n,int m,const d
 }
 extern "C" __declspec(dllexport) int closure_noise(int n,int m,uint64_t seed,double* z) {
  if(n<1||m<1||!z)return 1;
- for(int i=0;i<n;++i)for(int j=0;j<m;++j)z[size_t(i)*m+j]=lm::normal(seed+uint64_t(i)*0xD1B54A32D192ED03ULL,j);return 0;
+ for(int i=0;i<n;++i)for(int j=0;j<m;++j)z[size_t(i)*m+j]=lm::normal(seed,i,j);return 0;
 }
