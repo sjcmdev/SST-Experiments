@@ -12,3 +12,5 @@ target_include_directories(closure PRIVATE "${ANALYSIS}/Solver" "${ANALYSIS}/Sol
 target_compile_options(closure PRIVATE /O2 /fp:strict /arch:AVX2)
 enable_testing()
 add_test(NAME closure_contract COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/closure_gate.py" check)
+add_test(NAME closure_high_power_contract COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/high_power.py" check)
+add_test(NAME closure_high_power_analysis COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/audit_high_power.py" check)

@@ -85,3 +85,56 @@ fitter closure. Candidate/reference LM425 parity is an extra diagnostic check, n
 substitute; explain differences against known truth rather than treating a biased reference as truth.
 
 Build/tests are in the report. Drobiazg (31–32), FP flags and product files are unchanged.
+
+
+## closure2b — pełna siatka i GPU, 2026-12-03
+
+Wznowienie evidence closure2: `tools/agents/runs/closure2b/closure2b-report.md`.
+Poprzednie wyniki pozostają w closure1/closure2; nie sumować powtórzonych measurement IDs.
+`high_power.py` zachowuje pełny prefit → point fit → MC oraz produkcyjny inner RNG.
+Outer noise ma niezależny Gaussian PCG64 stream. Stałe K8192/N128 wynika z closure1 power analysis.
+Uniform K8192 całej siatki wymaga około50h/12 workers według kosztu screeningu,
+więc zadeklarowane endpoints to K64 dla200 komórek i K8192 dla24 regularnych4p
+oraz nominal6p/7p floor/1%. Nieukończony endpoint pozostaje UNDETERMINED.
+
+GPU paths: production FP64 full, persistent K16 + production completion,
+hand-off K32 do MSVC AVX2 + completion oraz istniejące FP32 thread/warp.
+Wszystkie200 komórek mają endpointK64; nominal4p floor/1% ma endpointK8192.
+`gpu/` wymaga read-only `mcopt/build/{resumable,completion}.hpp` i
+`runs/jfm-fp32stat1/experiments/`. Brak zmian produktu lub Drobiazg31–32.
+
+```powershell
+$env:CLOSURE2_RUN_DIR='D:/SJCM/01_SemiconductorStudio/tools/agents/runs/closure2b'
+$env:CLOSURE_RUN_DIR="$env:CLOSURE2_RUN_DIR/contract-current"
+# run.py obejmuje jeden build/test/GPU experiment przez build-lock; GPU także mutex.
+.venv/Scripts/python.exe -B "$env:CLOSURE2_RUN_DIR/run.py" locked cpu-build bash "$env:CLOSURE2_RUN_DIR/build.sh"
+.venv/Scripts/python.exe -B "$env:CLOSURE2_RUN_DIR/run.py" locked cpu-tests ctest --test-dir GPU-fit-bench/closure/build -C Release --output-on-failure
+.venv/Scripts/python.exe -B "$env:CLOSURE2_RUN_DIR/run.py" locked gpu-build bash "$env:CLOSURE2_RUN_DIR/build-gpu.sh"
+.venv/Scripts/python.exe -B "$env:CLOSURE2_RUN_DIR/run.py" gpu gpu-tests ctest --test-dir GPU-fit-bench/closure/gpu/build -C Release --output-on-failure
+# CPU numeric campaigns i analiza nie trzymają build-lock.
+.venv/Scripts/python.exe -B GPU-fit-bench/closure/audit_high_power.py
+.venv/Scripts/python.exe -B GPU-fit-bench/closure/figures_high_power.py
+```
+
+`CLOSURE2_RUN_DIR` wybiera katalog evidence dla high_power, GPU drivers, audit i figures;
+brak zmiennej zachowuje dawny default closure2. Do nowej metody używać nowej nazwy kampanii.
+Manifest mismatch nadal odrzuca ciche reuse; migracja closure2b ma AST/SHA proof w run folderze.
+`gpu_paths.py --name` tworzy osobny manifest. Pickle to prywatny file/IPC edge do GPU subprocess;
+C++ wymienia typed Input/View/State/Output i arrays. Duże MC populations są ephemeral.
+
+`audit_high_power.py` sprawdza kompletność/unikalność ID, równość wspólnych prefixes,
+ten sam statistical gate, osobny WORKING physical gate oraz paired equivalence CI vsCPU.
+Physical thresholds są robocze, do review właściciela z ojcem; flat/bound/rank/skew daje undetermined.
+Małe K nie dowodzi equivalence nawet przy identycznych wynikach. CSV zachowuje metryki i CI,
+PNG pokazuje heat maps. CPU campaign wall i GPU numeric wall nie są speed benchmarkiem.
+
+### closure2c — wznowienie końcowe
+
+Evidence i raport: `tools/agents/runs/closure2c/closure2c-report.md`.
+Zachowano kompletne CPU i GPU K8192 control z closure2b oraz 28 gotowych komórek
+GPU; `resume2c-proof.json` potwierdza producer source/DLL hashes bez zmian.
+`CLOSURE2_RUN_DIR=.../runs/closure2c` kieruje dalsze checkpoints i analizę do nowego
+katalogu. Stałe endpoints i seeds pozostają identyczne; nie sumować prefixes
+closure2/closure2b/closure2c. Build i wszystkie CTest trzeba wykonać w każdym jobie.
+Renderer zapisuje dziewięć PNG, w tym osobne mapy bias i local CRB ratio;
+CRB pozostaje lokalną diagnostyką przy adaptacyjnym wyborze okna.

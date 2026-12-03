@@ -17,7 +17,7 @@ from scipy import stats
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[2]
-RUN = STUDIO/'tools/agents/runs/closure1'
+RUN = Path(os.environ.get('CLOSURE_RUN_DIR', str(STUDIO/'tools/agents/runs/closure1')))
 OLD = STUDIO/'tools/agents/runs/lmtune1'
 PRODUCT = STUDIO/'wt-cl/jfmarr1/SST-Prototypes/Prototypes/JFM'
 sys.path.insert(0, str(PRODUCT/'python'))
@@ -101,11 +101,12 @@ def accepted_samples(samples,n):
     if valid.sum()<3:raise ValueError('fewer than three accepted finite MC members')
     return samples if valid.all() else samples[valid]
 
-def replica(c,pct,variant,rep,method,threads,limit,N,adapter=None,point_limit=2500):
+def replica(c,pct,variant,rep,method,threads,limit,N,adapter=None,point_limit=2500,outer_noise=None):
     cell=f"{c['id']}_{pct:g}_{variant}"
     ideal,_=model(c);floor=0. if variant=='relative' else floor_value(ideal)
     true_sigma=np.abs(ideal)*pct/100+floor
-    y=ideal+normal(1,len(ideal),seed_for(cell,rep,'outer'))[0]*true_sigma
+    noise=normal if outer_noise is None else outer_noise
+    y=ideal+noise(1,len(ideal),seed_for(cell,rep,'outer'))[0]*true_sigma
     p,keep,warn=prefit(c,y)
     cc={**c,'v':array(c['v'])[keep].tolist(),'objective':'log_legacy' if variant=='relative' else 'signed_sigma'}
     yy=y[keep];floor_observed=0. if variant=='relative' else floor_value(y)

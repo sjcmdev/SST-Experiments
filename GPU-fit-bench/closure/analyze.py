@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 STUDIO=HERE.parents[2]
-RUN=STUDIO/'tools/agents/runs/closure1'
+RUN=Path(os.environ.get('CLOSURE_RUN_DIR', str(STUDIO/'tools/agents/runs/closure1')))
 os.environ.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLCONFIGDIR=str(RUN/'mpl-cache'))
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(STUDIO/'tools/agents/runs/lmtune1/deps'))
